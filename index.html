@@ -1,0 +1,3436 @@
+index.html
+100%
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CharPropStudio" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>CharPropStudio — キャラ比率分析 & フィギュア変換</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230f172a'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='34'>🗿</text></svg>" />
+  <style>
+    :root {
+      --bg: #090d1a;
+      --bg-elev: #11182c;
+      --bg-card: #161f38;
+      --bg-input: #0c1224;
+      --border: #263354;
+      --border-light: #354773;
+      --text: #eef2ff;
+      --text-dim: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --emerald: #10b981;
+      --emerald-strong: #059669;
+      --violet: #a78bfa;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 13, 26, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      display: block;
+    }
+    .status-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-dim);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill.ok {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+    }
+    .pill.warn {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+    }
+
+    /* Desktop Nav */
+    .desktop-nav {
+      display: none;
+      max-width: 1120px;
+      margin: 10px auto 0;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .desktop-nav button {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-dim);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .desktop-nav button.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(99, 102, 241, 0.25));
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: rgba(11, 16, 32, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(6px + var(--safe-bottom));
+    }
+    .mobile-nav button {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 5px 2px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+    .mobile-nav button .ico {
+      font-size: 18px;
+      line-height: 1.1;
+    }
+    .mobile-nav button.active {
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    /* Main Container */
+    .main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 12px calc(86px + var(--safe-bottom));
+    }
+
+    @media (min-width: 768px) {
+      .desktop-nav { display: flex; }
+      .mobile-nav { display: none; }
+      .main { padding: 18px 20px 44px; }
+    }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 720px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* Form Controls */
+    .field {
+      margin-bottom: 11px;
+    }
+    .field:last-child {
+      margin-bottom: 0;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="url"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .row-nowrap {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .flex-1 {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border-light);
+      background: #1e2947;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #34d399;
+      color: #fff;
+    }
+    .btn-violet {
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+      border-color: #a78bfa;
+      color: #fff;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+    }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border-light);
+      background: rgba(12, 18, 36, 0.65);
+      border-radius: var(--radius);
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .dropzone-compact {
+      padding: 12px;
+      border-width: 1.5px;
+    }
+    .dropzone-title {
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .dropzone-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 3px;
+    }
+
+    /* Thumbnails & Grids */
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .thumb-box {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background: #070a14;
+    }
+    .thumb-box.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+    }
+    .thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      cursor: pointer;
+    }
+    .thumb-badge {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(9, 13, 26, 0.85);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .thumb-badge.done {
+      background: rgba(16, 185, 129, 0.92);
+      color: #022c22;
+    }
+    .thumb-del {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .thumb-action {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(15, 23, 42, 0.88);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .thumb-action-left {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(15, 23, 42, 0.88);
+      color: #fde68a;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    /* Record Cards */
+    .records-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .records-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 980px) {
+      .records-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .rec-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .rec-top {
+      display: flex;
+      gap: 11px;
+      padding: 12px;
+    }
+    .rec-thumb {
+      position: relative;
+      width: 88px;
+      height: 116px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #060912;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .rec-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: pointer;
+    }
+    .rec-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .rec-name {
+      font-weight: 800;
+      font-size: 15px;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rec-series {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bwh-chip {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #7dd3fc;
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 3px 8px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+    }
+    .rec-meta {
+      font-size: 12px;
+      color: #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .rec-foot {
+      display: flex;
+      gap: 6px;
+      padding: 9px 12px;
+      background: rgba(9, 13, 26, 0.45);
+      border-top: 1px solid var(--border);
+    }
+
+    /* Picker Strip */
+    .picker-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+    }
+    .picker-item {
+      position: relative;
+      width: 74px;
+      height: 98px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      cursor: pointer;
+      background: #060912;
+    }
+    .picker-item.active {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35);
+    }
+    .picker-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      background: var(--bg-input);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-top: 10px;
+    }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 7px;
+      gap: 8px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0ea5e9, #10b981, #a78bfa);
+      transition: width 0.3s ease;
+    }
+
+    /* Preview Compare */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 720px) {
+      .compare-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .preview-pane {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .preview-label {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+    .preview-stage {
+      width: 100%;
+      min-height: 240px;
+      max-height: 460px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #060914;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .preview-stage img {
+      max-width: 100%;
+      max-height: 460px;
+      object-fit: contain;
+      cursor: zoom-in;
+    }
+
+    /* Ref Upload Card (Outfit / Pose) */
+    .ref-card {
+      background: rgba(12, 18, 36, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-top: 8px;
+    }
+    .ref-card.active-ref {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .ref-preview-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .ref-mini {
+      width: 68px;
+      height: 88px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border-light);
+      background: #000;
+      cursor: pointer;
+    }
+
+    /* Code / Log Box */
+    .code-box {
+      background: #050814;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* Switch */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .switch-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+
+    /* Modal & Lightbox */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 6, 16, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 780px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(2, 5, 14, 0.95);
+      display: none;
+      flex-direction: column;
+    }
+    .lightbox.open { display: flex; }
+    .lb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(10px + var(--safe-top)) 12px 10px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 13, 26, 0.9);
+      flex-wrap: wrap;
+    }
+    .lb-body {
+      flex: 1;
+      position: relative;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .lb-body img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transition: transform 0.15s ease;
+      transform-origin: center center;
+    }
+    .lb-nav {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 56px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 24px;
+      cursor: pointer;
+      z-index: 82;
+    }
+    .lb-prev { left: 10px; }
+    .lb-next { right: 10px; }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: calc(64px + var(--safe-top));
+      right: 12px;
+      left: 12px;
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      max-width: 520px;
+      text-align: center;
+    }
+    .toast.err { border-color: var(--danger); color: #fecaca; }
+    .toast.ok { border-color: var(--emerald); color: #a7f3d0; }
+
+    .hidden { display: none !important; }
+    .muted { color: var(--text-dim); font-size: 12px; }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+    }
+    .hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 12px 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">🗿</div>
+        <div>
+          <div class="brand-title">CharPropStudio</div>
+          <span class="brand-sub">比率分析・台帳・フィギュア変換（Web版）</span>
+        </div>
+      </div>
+      <div class="status-pills">
+        <button id="pillApi" class="pill warn" onclick="switchTab('settings')">API未設定</button>
+        <button id="pillDrive" class="pill" onclick="switchTab('sync')">Drive待機</button>
+      </div>
+    </div>
+    <nav class="desktop-nav" id="desktopNav">
+      <button data-tab="analyze" class="active" onclick="switchTab('analyze')">📐 比率分析</button>
+      <button data-tab="list" onclick="switchTab('list')">📚 分析一覧 (<span id="countBadgeDesktop">0</span>)</button>
+      <button data-tab="figure" onclick="switchTab('figure')">🗿 フィギュア変換</button>
+      <button data-tab="sync" onclick="switchTab('sync')">☁ Drive同期</button>
+      <button data-tab="settings" onclick="switchTab('settings')">⚙ API・設定</button>
+    </nav>
+  </header>
+
+  <main class="main">
+    <!-- ==================== TAB 1: ANALYZE ==================== -->
+    <section id="tab-analyze">
+      <div class="card">
+        <div class="card-title">
+          <span>📐 新規キャラクター比率分析</span>
+          <span class="muted">複数カット同時登録OK / Ctrl+V貼付対応</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="anName">キャラクター名 *</label>
+            <input id="anName" type="text" placeholder="例：御坂美琴 / 月ノ美兎" />
+          </div>
+          <div class="field">
+            <label for="anSeries">作品名・所属（任意）</label>
+            <input id="anSeries" type="text" placeholder="例：とある科学の超電磁砲 / にじさんじ" />
+          </div>
+          <div class="field">
+            <label for="anHeight">公式身長 cm（任意）</label>
+            <input id="anHeight" type="number" step="0.1" placeholder="例：161" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="anNote">分析メモ・確認ポイント（任意）</label>
+          <input id="anNote" type="text" placeholder="例：立ち絵基準、制服シルエットと脚のバランス確認" />
+        </div>
+
+        <div class="field">
+          <label>参考画像（クリック / ドロップ / Ctrl+V で追加）</label>
+          <div id="analyzeDropzone" class="dropzone" onclick="document.getElementById('anFileInput').click()">
+            <div class="dropzone-title">📸 タップして画像を選択（複数枚OK）</div>
+            <div class="dropzone-sub">立ち絵・三面図・別衣装カットをまとめて登録できます（自動最適化）</div>
+          </div>
+          <input id="anFileInput" type="file" accept="image/*" multiple class="hidden" />
+        </div>
+
+        <div class="field">
+          <label for="anUrlInput">画像URLから読み込み（スペース・改行・カンマ区切りで複数可）</label>
+          <div class="row-nowrap">
+            <input id="anUrlInput" class="flex-1" type="url" placeholder="https://example.com/chara.png" />
+            <button id="btnAnUrl" class="btn" onclick="addUrlsToAnalyzeQueue()">＋ URL追加</button>
+          </div>
+        </div>
+
+        <div id="anQueueWrap" class="hidden">
+          <div class="row" style="justify-content:space-between; margin-top:8px;">
+            <span class="muted">登録キュー：<strong id="anQueueCount">0</strong> 枚</span>
+            <button class="btn btn-sm btn-danger" onclick="clearAnalyzeQueue()">キューを空にする</button>
+          </div>
+          <div id="anQueueGrid" class="thumb-grid"></div>
+        </div>
+
+        <div id="anProgressWrap" class="progress-wrap hidden">
+          <div class="progress-head">
+            <span id="anProgressMsg">分析中...</span>
+            <span id="anProgressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="anProgressFill" class="progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:14px;">
+          <button id="btnRunAnalyze" class="btn btn-primary btn-block" onclick="runAnalysis()">
+            ✨ プロポーションを分析して台帳に登録
+          </button>
+        </div>
+        <div class="muted" style="margin-top:8px;">
+          ※ Gemini APIキー未設定時は、画像サイズ比ベースの仮データで登録されます（あとから詳細モーダルで編集可能）。
+        </div>
+      </div>
+
+      <div id="lastResultCard" class="card hidden">
+        <div class="card-title">
+          <span>✅ 直近の分析結果</span>
+          <div class="row">
+            <button class="btn btn-sm btn-emerald" onclick="openFigureFromLast()">🗿 フィギュア変換へ</button>
+            <button class="btn btn-sm" onclick="copyLastMarkdown()">📋 台帳コピー</button>
+          </div>
+        </div>
+        <div id="lastResultBody"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: LIST ==================== -->
+    <section id="tab-list" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>📚 分析一覧（キャラクター台帳）</span>
+          <span class="muted" id="listSummaryText">0件</span>
+        </div>
+        <div class="row">
+          <input id="listSearch" class="flex-1" type="text" placeholder="キャラ名・作品名・メモで検索..." oninput="renderList()" />
+          <select id="listSort" style="width:auto; min-width:155px;" onchange="renderList()">
+            <option value="updated">更新が新しい順</option>
+            <option value="name">名前順</option>
+            <option value="bust">バストが大きい順</option>
+            <option value="head">頭身が高い順</option>
+            <option value="height">身長が高い順</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="recordsGrid" class="records-grid"></div>
+      <div id="emptyListBox" class="card hidden" style="text-align:center; padding:32px 16px;">
+        <div style="font-size:32px; margin-bottom:8px;">📂</div>
+        <div style="font-weight:800; margin-bottom:6px;">まだ分析データがありません</div>
+        <div class="muted" style="margin-bottom:14px;">「比率分析」から登録するか、「Drive同期」からバックアップを復元してください。</div>
+        <div class="row" style="justify-content:center;">
+          <button class="btn btn-primary" onclick="switchTab('analyze')">📐 新規分析へ</button>
+          <button class="btn" onclick="switchTab('sync')">☁ Drive復元へ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: FIGURE ==================== -->
+    <section id="tab-figure" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>🗿 フィギュア変換 & Forge連携</span>
+          <span class="muted" id="figTargetMeta">キャラ未選択</span>
+        </div>
+
+        <div class="field">
+          <label for="figRecordSelect">対象キャラクター</label>
+          <select id="figRecordSelect" onchange="onFigureRecordChange()"></select>
+        </div>
+
+        <div class="field">
+          <label>変換元の画像を選択（全カットから個別に変換・保持できます）</label>
+          <div id="figImagePicker" class="picker-strip"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="figScale">スケール・造形タイプ</label>
+            <select id="figScale" onchange="updateForgeOutputs()">
+              <option value="1/7 scale PVC anime figure">1/7 スケール PVCフィギュア（標準）</option>
+              <option value="1/6 scale high-detail PVC anime figure">1/6 スケール PVCフィギュア（大きめ造形）</option>
+              <option value="1/8 scale PVC anime figure">1/8 スケール PVCフィギュア</option>
+              <option value="1/4 scale large collector PVC figure">1/4 大型コレクターズフィギュア</option>
+              <option value="chibi Nendoroid-style deformed PVC figure">ねんどろいど風 デフォルメフィギュア</option>
+              <option value="articulated figma-style action figure with subtle joints">figma風 可動アクションフィギュア</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="figAspect">出力アスペクト比</label>
+            <select id="figAspect" onchange="updateForgeOutputs()">
+              <option value="auto">元画像（またはポーズ参考）の縦横比に自動合わせ（推奨）</option>
+              <option value="3:4">3:4（縦長・立ちポーズ向け）</option>
+              <option value="4:3">4:3（横長・寝そべり/座り向け）</option>
+              <option value="1:1">1:1（正方形）</option>
+              <option value="9:16">9:16（スマホ縦長）</option>
+              <option value="16:9">16:9（ワイド横長）</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Outfit Section -->
+        <div class="field">
+          <label for="figOutfitPreset">衣装モード（プルダウン候補＋自由入力）</label>
+          <select id="figOutfitPreset" onchange="onPresetChange('outfit')">
+            <option value="original">元画像の衣装を忠実再現（推奨）</option>
+            <option value="school_swim">スクール水着（濃紺・ライン確認用）</option>
+            <option value="comp_swim">競泳水着（スポーティ・タイト造形）</option>
+            <option value="resort_onepiece">リゾートワンピース水着（フリル・夏フィギュア風）</option>
+            <option value="simple_bikini">シンプルビキニ（無地・バランス確認用）</option>
+            <option value="frill_bikini">フリル＆リボン付きビキニ（華やか造形）</option>
+            <option value="pareo_swim">パレオ付きリゾート水着（クリアパーツ風）</option>
+            <option value="rashguard">ラッシュガード＆ショートパンツ（スポーティ）</option>
+            <option value="sportswear">スポーツ・ヨガウェア（ライン確認用）</option>
+            <option value="roomwear">ルームウェア・部屋着</option>
+            <option value="custom">自由入力（カスタム衣装）</option>
+          </select>
+          <input id="figOutfitCustom" type="text" style="margin-top:6px;" placeholder="衣装の色・柄・細部指定（空欄でも可 / 入力するとカスタム反映）" oninput="onCustomInput('outfit')" />
+
+          <div id="outfitRefCard" class="ref-card">
+            <div class="row" style="justify-content:space-between;">
+              <strong style="font-size:12.5px;">👗 着せたい衣装画像をアップ（アップすると最優先で着せ替え）</strong>
+              <button id="btnClearOutfitRef" class="btn btn-sm btn-danger hidden" onclick="clearOutfitRef()">✕ 衣装画像を解除</button>
+            </div>
+            <div id="outfitDropzone" class="dropzone dropzone-compact" style="margin-top:8px;" onclick="document.getElementById('outfitFileInput').click()">
+              <div class="dropzone-title">タップ / ドロップで衣装画像をセット</div>
+              <div class="dropzone-sub">設定画・服の写真・イラストから衣装を着せ替え</div>
+            </div>
+            <input id="outfitFileInput" type="file" accept="image/*" class="hidden" />
+            <div class="row-nowrap" style="margin-top:7px;">
+              <input id="outfitUrlInput" class="flex-1" type="url" placeholder="衣装画像のURLから読込..." />
+              <button class="btn btn-sm" onclick="loadRefFromUrl('outfit')">URL読込</button>
+            </div>
+            <div id="outfitRefPreviewWrap" class="ref-preview-row hidden">
+              <img id="outfitRefImg" class="ref-mini" onclick="openSingleLightbox(this.src, '衣装参考画像')" />
+              <div class="muted">
+                <div style="color:#6ee7b7; font-weight:800;">✅ 衣装参考画像を適用中</div>
+                キャラの顔・髪・体型を保ったままこの衣装に着せ替えて生成します。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pose Section -->
+        <div class="field">
+          <label for="figPosePreset">ポーズ再現モード（プルダウン候補＋自由入力）</label>
+          <select id="figPosePreset" onchange="onPresetChange('pose')">
+            <option value="original">元画像のポーズ・表情・アングルを忠実再現（推奨）</option>
+            <option value="standing">直立正面立ちポーズ（比較用・ニュートラル）</option>
+            <option value="model_stand">モデル立ち（S字ライン・片足重心）</option>
+            <option value="sitting">座りポーズ（台座・椅子座り）</option>
+            <option value="dynamic">躍動感のあるアクションポーズ</option>
+            <option value="custom">自由入力（カスタムポーズ）</option>
+          </select>
+          <input id="figPoseCustom" type="text" style="margin-top:6px;" placeholder="ポーズの追加指示（例：片手を腰に、軽く振り向き、笑顔）" oninput="onCustomInput('pose')" />
+
+          <div id="poseRefCard" class="ref-card">
+            <div class="row" style="justify-content:space-between;">
+              <strong style="font-size:12.5px;">🤸 参考ポーズ画像をアップ（アップすると最優先でポーズ再現）</strong>
+              <button id="btnClearPoseRef" class="btn btn-sm btn-danger hidden" onclick="clearPoseRef()">✕ ポーズ画像を解除</button>
+            </div>
+            <div id="poseDropzone" class="dropzone dropzone-compact" style="margin-top:8px;" onclick="document.getElementById('poseFileInput').click()">
+              <div class="dropzone-title">タップ / ドロップで参考ポーズ画像をセット</div>
+              <div class="dropzone-sub">衣装参考画像との同時併用もOK / Forge ControlNetにも自動反映</div>
+            </div>
+            <input id="poseFileInput" type="file" accept="image/*" class="hidden" />
+            <div class="row-nowrap" style="margin-top:7px;">
+              <input id="poseUrlInput" class="flex-1" type="url" placeholder="参考ポーズ画像のURLから読込..." />
+              <button class="btn btn-sm" onclick="loadRefFromUrl('pose')">URL読込</button>
+            </div>
+            <div id="poseRefPreviewWrap" class="ref-preview-row hidden">
+              <img id="poseRefImg" class="ref-mini" onclick="openSingleLightbox(this.src, '参考ポーズ画像')" />
+              <div class="muted">
+                <div style="color:#6ee7b7; font-weight:800;">✅ 参考ポーズ画像を適用中</div>
+                キャラの見た目・体型を保ちつつ、この画像のポーズと構図でフィギュア化します。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Material / Base / LoRA -->
+        <div class="grid-2">
+          <div class="field">
+            <label for="figMaterialPreset">質感・塗装仕上げ（候補＋自由入力）</label>
+            <select id="figMaterialPreset" onchange="onPresetChange('material')">
+              <option value="standard_pvc">標準PVC完成品（滑らかマット肌＋繊細グラデ塗装）</option>
+              <option value="luxury_pearl">高級スケール（クリア髪パーツ＋パール＆光沢塗り分け）</option>
+              <option value="garage_kit">ガレージキット手塗り仕上げ（繊細シャドウ塗装）</option>
+              <option value="deformed_matte">デフォルメ・マット質感（くっきり彩色）</option>
+              <option value="gray_proto">未塗装グレー原型（サフ吹き・造形確認用）</option>
+              <option value="custom">自由入力（カスタム質感）</option>
+            </select>
+            <input id="figMaterialCustom" type="text" style="margin-top:6px;" oninput="onCustomInput('material')" />
+          </div>
+
+          <div class="field">
+            <label for="figBasePreset">台座・ライティング（候補＋自由入力）</label>
+            <select id="figBasePreset" onchange="onPresetChange('base')">
+              <option value="clear_studio">クリア丸台座＋白スタジオソフトライト</option>
+              <option value="black_rim">黒アクリル台座＋ダーク背景リムライト</option>
+              <option value="vignette">情景ミニチュア台座＋自然光風</option>
+              <option value="glass_case">ガラスディスプレイケース展示＋LEDスポット</option>
+              <option value="desk_real">机上スマホ実物撮影風（リアル写真感）</option>
+              <option value="custom">自由入力（カスタム台座・照明）</option>
+            </select>
+            <input id="figBaseCustom" type="text" style="margin-top:6px;" oninput="onCustomInput('base')" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="figLoraPreset">PVC LoRA（WebUI Forge連携用・Gemini生成には非適用）</label>
+          <div class="grid-2">
+            <select id="figLoraPreset" onchange="onPresetChange('lora')">
+              <option value="pvc12">標準PVC（&lt;lora:PVC-000012:0.75&gt;）</option>
+              <option value="pvcL">PVC-L（&lt;lora:PVC-L:0.7&gt;）</option>
+              <option value="both">両方併用（PVC-000012 + PVC-L）</option>
+              <option value="none">なし（LoRA無効化）</option>
+              <option value="custom">自由入力（カスタムLoRA）</option>
+            </select>
+            <input id="figLoraCustom" type="text" placeholder="例: <lora:PVC-000012:0.75>" oninput="onCustomInput('lora')" />
+          </div>
+        </div>
+
+        <button id="btnGenFigure" class="btn btn-emerald btn-block" style="padding:13px; font-size:15px; margin-top:6px;" onclick="generateFigureImage()">
+          ✨ この条件でフィギュア画像を生成
+        </button>
+
+        <div id="figProgressTop" class="progress-wrap hidden">
+          <div class="progress-head">
+            <span id="figProgressMsgTop">準備中...</span>
+            <span id="figProgressPctTop">0% (0s)</span>
+          </div>
+          <div class="progress-track">
+            <div id="figProgressFillTop" class="progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preview Compare Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>🖼️ プレビュー（変換元 / 生成フィギュア / 素体比率）</span>
+          <div class="row">
+            <button id="btnZoomGenerated" class="btn btn-sm" disabled onclick="openFigureCompareLightbox(1)">🔍 拡大比較</button>
+            <button id="btnSaveGenerated" class="btn btn-sm btn-primary" disabled onclick="downloadGeneratedFigure()">💾 PNG保存</button>
+          </div>
+        </div>
+
+        <div id="figProgressPreview" class="progress-wrap hidden" style="margin-bottom:12px; margin-top:0;">
+          <div class="progress-head">
+            <span id="figProgressMsgPreview">生成中...</span>
+            <span id="figProgressPctPreview">0% (0s)</span>
+          </div>
+          <div class="progress-track">
+            <div id="figProgressFillPreview" class="progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="preview-pane">
+            <div class="preview-label">
+              <span id="figSourceLabel">変換元の参考画像</span>
+              <button class="btn btn-sm" onclick="openFigureCompareLightbox(0)">🔍 拡大</button>
+            </div>
+            <div class="preview-stage" id="figSourceStage">
+              <span class="muted">キャラと画像を選択してください</span>
+            </div>
+          </div>
+
+          <div class="preview-pane">
+            <div class="preview-label">
+              <span>生成フィギュア画像</span>
+              <span class="muted" id="figGenTimeLabel">未生成</span>
+            </div>
+            <div class="preview-stage" id="figResultStage">
+              <span class="muted">上の「✨ フィギュア画像を生成」を押すとここに表示されます</span>
+            </div>
+          </div>
+        </div>
+
+        <hr class="hr" />
+        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+          <strong style="font-size:13px;">📏 素体プロポーション比率ガイド（頭身・B/W/Hバランス確認）</strong>
+          <span class="muted" id="svgGuideLabel">-</span>
+        </div>
+        <div id="bodyRatioSvgWrap" style="background:#060914; border:1px solid var(--border); border-radius:10px; padding:12px; display:flex; justify-content:center; align-items:center; min-height:190px;"></div>
+      </div>
+
+      <!-- Forge Export Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>🛠️ Stable Diffusion WebUI Forge 連携</span>
+          <div class="row">
+            <button class="btn btn-sm" onclick="copyTextValue('forgePromptOut', 'Forgeプロンプトをコピーしました')">📋 プロンプトコピー</button>
+            <button class="btn btn-sm btn-violet" onclick="copyTextValue('forgeJsonOut', 'Forge JSONをコピーしました')">📋 JSONコピー</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>生成プロンプト（ポジティブ / ネガティブ）</label>
+          <pre id="forgePromptOut" class="code-box"></pre>
+        </div>
+        <div class="field">
+          <label>img2img API用 JSON（選択中画像＋ControlNet設定）</label>
+          <pre id="forgeJsonOut" class="code-box"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SYNC ==================== -->
+    <section id="tab-sync" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>☁ Google Drive 自動バックアップ & 復元（GAS連携）</span>
+          <span class="muted" id="syncStatsText">ローカル：0件 / 画像0枚</span>
+        </div>
+
+        <div class="field">
+          <label for="gasUrlInput">GAS Webアプリ URL（/exec）</label>
+          <div class="row-nowrap">
+            <input id="gasUrlInput" class="flex-1" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+            <button class="btn btn-primary" onclick="saveSyncSettings()">保存</button>
+          </div>
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <div style="font-weight:700; font-size:13px;">変更時に自動バックアップ</div>
+            <div class="muted">登録・編集・JSON読込のたびにDriveへ自動保存します</div>
+          </div>
+          <input id="chkAutoBackup" type="checkbox" onchange="saveSyncSettings()" />
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <div style="font-weight:700; font-size:13px;">起動時にDriveから自動復元</div>
+            <div class="muted">スマホ・PCどちらで開いても最新データを自動で同期します</div>
+          </div>
+          <input id="chkAutoRestore" type="checkbox" onchange="saveSyncSettings()" />
+        </div>
+
+        <div id="syncProgressWrap" class="progress-wrap hidden">
+          <div class="progress-head">
+            <span id="syncProgressMsg">同期中...</span>
+            <span id="syncProgressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="syncProgressFill" class="progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button class="btn btn-emerald" onclick="backupToDrive(false)">☁ 差分バックアップ</button>
+          <button class="btn btn-primary" onclick="backupToDrive(true)">🔄 全画像再送信</button>
+          <button class="btn btn-violet" onclick="restoreFromDrive(false)">⬇ Driveから復元</button>
+        </div>
+
+        <hr class="hr" />
+        <div class="card-title" style="margin-bottom:8px;">
+          <span>💾 ローカルJSON 手動バックアップ</span>
+        </div>
+        <div class="row">
+          <button class="btn" onclick="exportLocalJson()">📤 JSON書き出し</button>
+          <button class="btn" onclick="document.getElementById('importJsonInput').click()">📥 JSON読み込み</button>
+          <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>📜 同期ログ</span>
+          <button class="btn btn-sm" onclick="clearSyncLogs()">クリア</button>
+        </div>
+        <pre id="syncLogBox" class="code-box">待機中...</pre>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SETTINGS ==================== -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>⚙ Gemini API・動作設定</span>
+          <span class="muted">APIキーはこの端末のブラウザ内にのみ保存されます</span>
+        </div>
+
+        <div class="field">
+          <label for="apiKeyInput">Gemini APIキー（Google AI Studio で取得）</label>
+          <div class="row-nowrap">
+            <input id="apiKeyInput" class="flex-1" type="password" placeholder="AIzaSy..." autocomplete="off" />
+            <button class="btn btn-sm" onclick="toggleApiKeyVis()">👁 表示</button>
+          </div>
+          <div class="muted" style="margin-top:5px;">
+            Canvas外（スマホ・PCブラウザ）でAI比率分析・AIフィギュア画像生成を使うために必要です。
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="analysisModelSelect">比率分析用モデル（テキスト/画像認識）</label>
+            <select id="analysisModelSelect" onchange="onModelSelectChange('analysis')">
+              <option value="gemini-2.5-flash">gemini-2.5-flash（高速・推奨）</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro（高精度）</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              <option value="custom">自由入力</option>
+            </select>
+            <input id="analysisModelCustom" type="text" style="margin-top:6px;" placeholder="モデル名を入力" />
+          </div>
+
+          <div class="field">
+            <label for="imageModelSelect">フィギュア生成用モデル（画像生成対応）</label>
+            <select id="imageModelSelect" onchange="onModelSelectChange('image')">
+              <option value="gemini-2.5-flash-image">gemini-2.5-flash-image（推奨）</option>
+              <option value="gemini-3.1-flash-image-preview">gemini-3.1-flash-image-preview（最新プレビュー）</option>
+              <option value="gemini-2.0-flash-exp-image-generation">gemini-2.0-flash-exp-image-generation</option>
+              <option value="custom">自由入力</option>
+            </select>
+            <input id="imageModelCustom" type="text" style="margin-top:6px;" placeholder="画像生成モデル名を入力" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button class="btn btn-primary" onclick="saveApiSettings()">💾 設定を保存</button>
+          <button class="btn" onclick="testGeminiApi()">🔌 接続テスト</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>📱 スマホでアプリとして使うコツ</span></div>
+        <div class="muted" style="line-height:1.8;">
+          1. Android（Chrome / Firefox）：右上メニュー → <strong>「ホーム画面に追加」</strong> または <strong>「アプリをインストール」</strong><br/>
+          2. iPhone（Safari）：下部共有ボタン → <strong>「ホーム画面に追加」</strong><br/>
+          3. これでアドレスバーなしのフルスクリーンで起動し、Google Drive同期でPCとデータが自動共有されます。
+        </div>
+        <hr class="hr" />
+        <div class="row">
+          <button class="btn btn-danger btn-sm" onclick="clearLocalDatabase()">🗑️ この端末のローカルデータを全消去</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" id="mobileNav">
+    <button data-tab="analyze" class="active" onclick="switchTab('analyze')"><span class="ico">📐</span>分析</button>
+    <button data-tab="list" onclick="switchTab('list')"><span class="ico">📚</span>一覧</button>
+    <button data-tab="figure" onclick="switchTab('figure')"><span class="ico">🗿</span>フィギュア</button>
+    <button data-tab="sync" onclick="switchTab('sync')"><span class="ico">☁</span>同期</button>
+    <button data-tab="settings" onclick="switchTab('settings')"><span class="ico">⚙</span>設定</button>
+  </nav>
+
+  <!-- Detail / Edit Modal -->
+  <div id="detailModal" class="modal-backdrop" onclick="if(event.target===this) closeDetailModal()">
+    <div class="modal-sheet">
+      <div class="card-title">
+        <span id="mdTitle">詳細・編集</span>
+        <button class="btn btn-sm" onclick="closeDetailModal()">✕ 閉じる</button>
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label>キャラクター名</label>
+          <input id="mdName" type="text" />
+        </div>
+        <div class="field">
+          <label>作品名・所属</label>
+          <input id="mdSeries" type="text" />
+        </div>
+        <div class="field">
+          <label>身長 (cm)</label>
+          <input id="mdHeight" type="number" step="0.1" />
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label>バスト B (cm)</label>
+          <input id="mdBust" type="number" step="0.5" />
+        </div>
+        <div class="field">
+          <label>ウエスト W (cm)</label>
+          <input id="mdWaist" type="number" step="0.5" />
+        </div>
+        <div class="field">
+          <label>ヒップ H (cm)</label>
+          <input id="mdHip" type="number" step="0.5" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>カップ目安</label>
+          <input id="mdCup" type="text" placeholder="例：D〜E" />
+        </div>
+        <div class="field">
+          <label>頭身比率</label>
+          <input id="mdHeadRatio" type="number" step="0.1" placeholder="例：6.5" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>シルエット特徴</label>
+        <textarea id="mdSilhouette" rows="2"></textarea>
+      </div>
+
+      <div class="field">
+        <label>造形・フィギュア化メモ</label>
+        <textarea id="mdSculptMemo" rows="3"></textarea>
+      </div>
+
+      <hr class="hr" />
+      <div class="card-title" style="margin-bottom:8px;">
+        <span>🖼️ 登録画像（クリック拡大 / 表紙設定 / 個別フィギュア変換）</span>
+        <button class="btn btn-sm" onclick="document.getElementById('mdAddFileInput').click()">＋ 画像追加</button>
+        <input id="mdAddFileInput" type="file" accept="image/*" multiple class="hidden" />
+      </div>
+      <div class="row-nowrap" style="margin-bottom:8px;">
+        <input id="mdAddUrlInput" class="flex-1" type="url" placeholder="追加したい画像URLを入力..." />
+        <button class="btn btn-sm" onclick="addUrlsToModalRecord()">＋ URL追加</button>
+      </div>
+      <div id="mdImagesGrid" class="thumb-grid"></div>
+
+      <hr class="hr" />
+      <div class="row" style="justify-content:space-between;">
+        <button class="btn btn-danger btn-sm" onclick="deleteModalRecord()">🗑️ 削除</button>
+        <div class="row">
+          <button class="btn btn-sm" onclick="copyModalMarkdown()">📋 台帳コピー</button>
+          <button class="btn btn-primary" onclick="saveModalRecord()">💾 変更を保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="lightbox">
+    <div class="lb-top">
+      <div class="row">
+        <strong id="lbTitle" style="font-size:13px;">画像プレビュー</strong>
+        <span id="lbCounter" class="tag">1 / 1</span>
+      </div>
+      <div class="row">
+        <button class="btn btn-sm" onclick="lbZoom(-0.25)">－</button>
+        <button class="btn btn-sm" id="lbZoomPct" onclick="lbZoomReset()">100%</button>
+        <button class="btn btn-sm" onclick="lbZoom(0.25)">＋</button>
+        <button id="lbToFigureBtn" class="btn btn-sm btn-emerald hidden" onclick="sendLightboxImageToFigure()">🗿 この画像をフィギュア変換へ</button>
+        <button class="btn btn-sm btn-danger" onclick="closeLightbox()">✕ 閉じる</button>
+      </div>
+    </div>
+    <button id="lbPrevBtn" class="lb-nav lb-prev" onclick="lbStep(-1)">‹</button>
+    <button id="lbNextBtn" class="lb-nav lb-next" onclick="lbStep(1)">›</button>
+    <div class="lb-body" onclick="if(event.target===this) closeLightbox()">
+      <img id="lbImg" src="" alt="preview" />
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script>
+    // =========================================================================
+    // Constants & Presets
+    // =========================================================================
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbylO2fmrJOuI3n-1Eqy752jIUeSCEmSnmEQnYamrs3PLtRMU-ucNL4-ZQlkL57dcTMj/exec';
+    const LS_KEY = 'charpropstudio_web_settings_v1';
+    const LS_SYNCED_IDS = 'charpropstudio_synced_image_ids_v1';
+
+    const OUTFIT_PRESETS = {
+      original: '',
+      school_swim: 'classic navy blue Japanese school swimsuit (sukumizu), clean matte fabric folds, accurate body line',
+      comp_swim: 'sporty tight competitive racing swimsuit with sleek side stripes, glossy athletic fabric',
+      resort_onepiece: 'stylish summer resort one-piece swimsuit with delicate frills and ribbons',
+      simple_bikini: 'clean minimalist solid-color two-piece bikini swimsuit for figure proportion study',
+      frill_bikini: 'cute ruffled frill bikini swimsuit with ribbons and delicate summer accessories',
+      pareo_swim: 'tropical resort swimsuit with translucent semi-clear PVC pareo wrap skirt',
+      rashguard: 'sporty zipped rashguard top with athletic swim shorts, clean beach figure style',
+      sportswear: 'fitted modern athletic sportswear and yoga leggings showing natural sculpted proportions',
+      roomwear: 'relaxed casual cute roomwear lounge outfit with soft sculpted cloth folds',
+      custom: ''
+    };
+
+    const POSE_PRESETS = {
+      original: '',
+      standing: 'neutral upright front-facing standing pose, relaxed arms, full body visible',
+      model_stand: 'graceful S-curve model standing pose, weight shifted onto one leg, expressive hands',
+      sitting: 'natural sitting pose on a simple display pedestal, balanced leg posture',
+      dynamic: 'dynamic action pose with flowing hair and lively fabric movement',
+      custom: ''
+    };
+
+    const MATERIAL_PRESETS = {
+      standard_pvc: 'authentic Japanese commercial PVC scale figure finish, smooth matte skin shading, crisp paint separation, subtle sculpted hair strands',
+      luxury_pearl: 'high-end collector scale PVC figure, translucent clear hair tips, subtle pearl sheen on accents, ultra-refined gradient paintwork',
+      garage_kit: 'hand-painted garage kit resin figure finish, delicate airbrushed shading, realistic fine brush detail',
+      deformed_matte: 'smooth matte deformed PVC figure finish, clean vibrant colors, crisp molded seams',
+      gray_proto: 'unpainted gray resin prototype sculpt (primer gray surfacer), crisp sculptural form, studio lighting for geometry inspection',
+      custom: ''
+    };
+
+    const BASE_PRESETS = {
+      clear_studio: 'minimal circular clear acrylic display base, soft studio ring lighting, clean neutral light-gray seamless backdrop',
+      black_rim: 'sleek matte black acrylic display base, dramatic studio rim lighting, clean dark charcoal backdrop',
+      vignette: 'detailed miniature vignette diorama display base matching character theme, soft natural studio lighting',
+      glass_case: 'displayed inside a clean glass collector cabinet with warm overhead LED spotlighting and subtle shelf reflection',
+      desk_real: 'placed on a real hobby desk, candid smartphone photograph aesthetic, natural indoor daylight, shallow depth of field',
+      custom: ''
+    };
+
+    const LORA_PRESETS = {
+      pvc12: '<lora:PVC-000012:0.75>',
+      pvcL: '<lora:PVC-L:0.7>',
+      both: '<lora:PVC-000012:0.65>, <lora:PVC-L:0.45>',
+      none: '',
+      custom: ''
+    };
+
+    // =========================================================================
+    // App State
+    // =========================================================================
+    const state = {
+      activeTab: 'analyze',
+      records: [],
+      imagesMap: new Map(), // id -> dataUrl
+      analyzeQueue: [],     // [{ id, dataUrl, name, width, height }]
+      lastRecordId: null,
+      selectedRecordId: null,
+      selectedImageId: null,
+      generatedFigures: new Map(), // imageId -> { dataUrl, createdAt, aspect }
+      outfitRef: null,      // { dataUrl, width, height }
+      poseRef: null,        // { dataUrl, width, height }
+      modalRecordId: null,
+      syncLogs: [],
+      isSyncing: false,
+      isGeneratingFigure: false,
+      settings: {
+        gasUrl: DEFAULT_GAS_URL,
+        autoBackup: true,
+        autoRestore: true,
+        apiKey: '',
+        analysisModel: 'gemini-2.5-flash',
+        imageModel: 'gemini-2.5-flash-image'
+      },
+      lightbox: {
+        items: [], // [{ src, title, recordId?, imageId? }]
+        index: 0,
+        zoom: 1
+      }
+    };
+
+    // =========================================================================
+    // IndexedDB Wrapper
+    // =========================================================================
+    const DB_NAME = 'CharPropStudioWebDB';
+    const DB_VERSION = 1;
+    let dbPromise = null;
+
+    function openDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('records')) {
+            db.createObjectStore('records', { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains('images')) {
+            db.createObjectStore('images', { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return dbPromise;
+    }
+
+    async function dbGetAll(storeName) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbPut(storeName, value) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).put(value);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function dbDelete(storeName, key) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function dbClear(storeName) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // =========================================================================
+    // Utilities
+    // =========================================================================
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function nowTimeStr() {
+      const d = new Date();
+      return d.toTimeString().slice(0, 8);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = `toast ${type === 'err' ? 'err' : type === 'ok' ? 'ok' : ''}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function addSyncLog(msg) {
+      const line = `[${nowTimeStr()}] ${msg}`;
+      state.syncLogs.unshift(line);
+      if (state.syncLogs.length > 150) state.syncLogs.length = 150;
+      const box = document.getElementById('syncLogBox');
+      if (box) box.textContent = state.syncLogs.join('\n');
+    }
+
+    function clearSyncLogs() {
+      state.syncLogs = [];
+      document.getElementById('syncLogBox').textContent = 'ログをクリアしました。';
+    }
+
+    function getSyncedImageIdSet() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(LS_SYNCED_IDS) || '[]');
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function saveSyncedImageIdSet(set) {
+      try {
+        localStorage.setItem(LS_SYNCED_IDS, JSON.stringify(Array.from(set)));
+      } catch {}
+    }
+
+    function calcBmi(heightCm, bustCm) {
+      if (!heightCm || heightCm < 80) return null;
+      // 簡易目安（未入力時はnull）
+      return null;
+    }
+
+    function formatBwhLine(rec) {
+      const b = rec.bust || '?';
+      const w = rec.waist || '?';
+      const h = rec.hip || '?';
+      const cup = rec.cup ? `（${rec.cup}カップ目安）` : '';
+      return `B/W/H: 約${b}/${w}/${h}cm${cup}`;
+    }
+
+    function buildMarkdownLedger(rec) {
+      return [
+        `### ${rec.name}${rec.series ? `（${rec.series}）` : ''}`,
+        `- **${formatBwhLine(rec)}**`,
+        `- **身長**: ${rec.height ? `${rec.height}cm` : '推定 / 未設定'} / **頭身**: 約${rec.headRatio || '?'}頭身`,
+        `- **シルエット**: ${rec.silhouette || '未記入'}`,
+        `- **造形・フィギュア化メモ**: ${rec.sculptMemo || '未記入'}`,
+        rec.note ? `- **メモ**: ${rec.note}` : ''
+      ].filter(Boolean).join('\n');
+    }
+
+    function copyTextValue(elId, successMsg) {
+      const text = document.getElementById(elId)?.textContent || '';
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(
+        () => showToast(successMsg || 'コピーしました', 'ok'),
+        () => showToast('コピーに失敗しました', 'err')
+      );
+    }
+
+    function parseDataUrl(dataUrl) {
+      const m = String(dataUrl || '').match(/^data:([^;]+);base64,(.*)$/);
+      if (!m) return null;
+      return { mimeType: m[1], data: m[2] };
+    }
+
+    // =========================================================================
+    // Image Compression & URL Loading (with GAS CORS fallback)
+    // =========================================================================
+    function compressImageDataUrl(dataUrl, maxSide = 1280, quality = 0.86) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          const scale = Math.min(1, maxSide / Math.max(width, height));
+          const w = Math.max(1, Math.round(width * scale));
+          const h = Math.max(1, Math.round(height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const out = canvas.toDataURL('image/jpeg', quality);
+          resolve({ dataUrl: out, width: w, height: h });
+        };
+        img.onerror = () => reject(new Error('画像の読み込みに失敗しました'));
+        img.src = dataUrl;
+      });
+    }
+
+    function fileToCompressedImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const compressed = await compressImageDataUrl(reader.result);
+            resolve({
+              id: uid('img'),
+              name: file.name || 'image.jpg',
+              ...compressed
+            });
+          } catch (err) {
+            reject(err);
+          }
+        };
+        reader.onerror = () => reject(new Error('ファイル読み込みエラー'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Blob変換エラー'));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function fetchImageFromUrl(url) {
+      const cleanUrl = url.trim();
+      if (!/^https?:\/\//i.test(cleanUrl)) {
+        throw new Error(`無効なURLです: ${cleanUrl}`);
+      }
+      // 1) ブラウザ直接取得を試行
+      try {
+        const res = await fetch(cleanUrl, { mode: 'cors' });
+        if (res.ok) {
+          const blob = await res.blob();
+          if (blob.type.startsWith('image/')) {
+            const raw = await blobToDataUrl(blob);
+            const compressed = await compressImageDataUrl(raw);
+            return { id: uid('img'), name: cleanUrl.split('/').pop() || 'url_image.jpg', ...compressed };
+          }
+        }
+      } catch {
+        // CORSブロック時はGASフォールバックへ
+      }
+
+      // 2) GAS ?type=fetchUrl フォールバック
+      const gasUrl = (state.settings.gasUrl || '').trim();
+      if (!gasUrl) {
+        throw new Error('CORS制限により直接取得できませんでした（GAS URLを設定してください）');
+      }
+      const sep = gasUrl.includes('?') ? '&' : '?';
+      const proxyUrl = `${gasUrl}${sep}type=fetchUrl&url=${encodeURIComponent(cleanUrl)}`;
+      const res = await fetch(proxyUrl);
+      if (!res.ok) throw new Error(`GAS取得エラー (${res.status})`);
+      const json = await res.json();
+      const dataUrl = json?.dataUrl || json?.data?.dataUrl;
+      if (!dataUrl || !dataUrl.startsWith('data:image')) {
+        throw new Error(json?.error || 'GAS経由での画像取得に失敗しました');
+      }
+      const compressed = await compressImageDataUrl(dataUrl);
+      return { id: uid('img'), name: cleanUrl.split('/').pop() || 'url_image.jpg', ...compressed };
+    }
+
+    function getImageDimensions(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+        img.onerror = () => resolve({ width: 3, height: 4 });
+        img.src = dataUrl;
+      });
+    }
+
+    function pickBestAspectRatio(width, height) {
+      const ratio = width / Math.max(1, height);
+      const candidates = [
+        { label: '9:16', val: 9 / 16 },
+        { label: '3:4', val: 3 / 4 },
+        { label: '1:1', val: 1 },
+        { label: '4:3', val: 4 / 3 },
+        { label: '16:9', val: 16 / 9 }
+      ];
+      let best = candidates[1];
+      let minDiff = Infinity;
+      for (const c of candidates) {
+        const d = Math.abs(ratio - c.val);
+        if (d < minDiff) {
+          minDiff = d;
+          best = c;
+        }
+      }
+      return best.label;
+    }
+
+    // =========================================================================
+    // Settings & Header Status
+    // =========================================================================
+    function loadSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+        state.settings = {
+          gasUrl: saved.gasUrl || DEFAULT_GAS_URL,
+          autoBackup: saved.autoBackup !== undefined ? saved.autoBackup : true,
+          autoRestore: saved.autoRestore !== undefined ? saved.autoRestore : true,
+          apiKey: saved.apiKey || '',
+          analysisModel: saved.analysisModel || 'gemini-2.5-flash',
+          imageModel: saved.imageModel || 'gemini-2.5-flash-image'
+        };
+      } catch {
+        state.settings.gasUrl = DEFAULT_GAS_URL;
+      }
+      applySettingsToUI();
+    }
+
+    function persistSettings() {
+      localStorage.setItem(LS_KEY, JSON.stringify(state.settings));
+      updateStatusPills();
+    }
+
+    function applySettingsToUI() {
+      document.getElementById('gasUrlInput').value = state.settings.gasUrl || '';
+      document.getElementById('chkAutoBackup').checked = !!state.settings.autoBackup;
+      document.getElementById('chkAutoRestore').checked = !!state.settings.autoRestore;
+      document.getElementById('apiKeyInput').value = state.settings.apiKey || '';
+
+      setModelUI('analysis', state.settings.analysisModel);
+      setModelUI('image', state.settings.imageModel);
+      updateStatusPills();
+    }
+
+    function setModelUI(kind, value) {
+      const sel = document.getElementById(kind === 'analysis' ? 'analysisModelSelect' : 'imageModelSelect');
+      const inp = document.getElementById(kind === 'analysis' ? 'analysisModelCustom' : 'imageModelCustom');
+      const opts = Array.from(sel.options).map(o => o.value);
+      if (opts.includes(value) && value !== 'custom') {
+        sel.value = value;
+      } else {
+        sel.value = 'custom';
+      }
+      inp.value = value;
+    }
+
+    function onModelSelectChange(kind) {
+      const sel = document.getElementById(kind === 'analysis' ? 'analysisModelSelect' : 'imageModelSelect');
+      const inp = document.getElementById(kind === 'analysis' ? 'analysisModelCustom' : 'imageModelCustom');
+      if (sel.value !== 'custom') {
+        inp.value = sel.value;
+      }
+    }
+
+    function saveSyncSettings() {
+      state.settings.gasUrl = document.getElementById('gasUrlInput').value.trim();
+      state.settings.autoBackup = document.getElementById('chkAutoBackup').checked;
+      state.settings.autoRestore = document.getElementById('chkAutoRestore').checked;
+      persistSettings();
+      showToast('同期設定を保存しました', 'ok');
+    }
+
+    function saveApiSettings() {
+      state.settings.apiKey = document.getElementById('apiKeyInput').value.trim();
+      const anVal = document.getElementById('analysisModelCustom').value.trim() || 'gemini-2.5-flash';
+      const imVal = document.getElementById('imageModelCustom').value.trim() || 'gemini-2.5-flash-image';
+      state.settings.analysisModel = anVal;
+      state.settings.imageModel = imVal;
+      persistSettings();
+      showToast('API設定を保存しました', 'ok');
+    }
+
+    function toggleApiKeyVis() {
+      const inp = document.getElementById('apiKeyInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function updateStatusPills() {
+      const apiPill = document.getElementById('pillApi');
+      if (state.settings.apiKey) {
+        apiPill.textContent = 'API接続可';
+        apiPill.className = 'pill ok';
+      } else {
+        apiPill.textContent = 'API未設定';
+        apiPill.className = 'pill warn';
+      }
+
+      const drivePill = document.getElementById('pillDrive');
+      if (state.isSyncing) {
+        drivePill.textContent = 'Drive同期中...';
+        drivePill.className = 'pill warn';
+      } else if (state.settings.gasUrl) {
+        drivePill.textContent = 'Drive連携可';
+        drivePill.className = 'pill ok';
+      } else {
+        drivePill.textContent = 'Drive未設定';
+        drivePill.className = 'pill';
+      }
+
+      const count = state.records.length;
+      document.getElementById('countBadgeDesktop').textContent = String(count);
+      document.getElementById('syncStatsText').textContent = `ローカル：${count}件 / 画像${state.imagesMap.size}枚`;
+    }
+
+    async function testGeminiApi() {
+      saveApiSettings();
+      if (!state.settings.apiKey) {
+        showToast('先にGemini APIキーを入力してください', 'err');
+        return;
+      }
+      try {
+        const model = state.settings.analysisModel;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.settings.apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: 'OKとだけ返してください。' }] }]
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+        showToast(`接続成功！ (${model})`, 'ok');
+      } catch (err) {
+        showToast(`接続エラー: ${err.message}`, 'err');
+      }
+    }
+
+    // =========================================================================
+    // Tab Navigation
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['analyze', 'list', 'figure', 'sync', 'settings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('#desktopNav button, #mobileNav button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      if (tab === 'list') renderList();
+      if (tab === 'figure') renderFigureTab();
+      updateStatusPills();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // =========================================================================
+    // Analyze Tab & Queue
+    // =========================================================================
+    async function addFilesToAnalyzeQueue(files) {
+      const list = Array.from(files || []).filter(f => f.type.startsWith('image/'));
+      if (!list.length) return;
+      let added = 0;
+      for (const file of list) {
+        try {
+          const item = await fileToCompressedImage(file);
+          state.analyzeQueue.push(item);
+          added++;
+        } catch (err) {
+          showToast(err.message, 'err');
+        }
+      }
+      renderAnalyzeQueue();
+      if (added) showToast(`${added}枚の画像をキューに追加しました`, 'ok');
+    }
+
+    async function addUrlsToAnalyzeQueue() {
+      const inp = document.getElementById('anUrlInput');
+      const raw = inp.value.trim();
+      if (!raw) return;
+      const urls = raw.split(/[\s,]+/).filter(Boolean);
+      const btn = document.getElementById('btnAnUrl');
+      btn.disabled = true;
+      btn.textContent = '読込中...';
+      let okCount = 0;
+      for (const u of urls) {
+        try {
+          const item = await fetchImageFromUrl(u);
+          state.analyzeQueue.push(item);
+          okCount++;
+        } catch (err) {
+          showToast(`URL読込失敗: ${err.message}`, 'err');
+        }
+      }
+      btn.disabled = false;
+      btn.textContent = '＋ URL追加';
+      if (okCount > 0) {
+        inp.value = '';
+        renderAnalyzeQueue();
+        showToast(`${okCount}枚のURL画像を追加しました`, 'ok');
+      }
+    }
+
+    function clearAnalyzeQueue() {
+      state.analyzeQueue = [];
+      renderAnalyzeQueue();
+    }
+
+    function removeAnalyzeQueueItem(idx) {
+      state.analyzeQueue.splice(idx, 1);
+      renderAnalyzeQueue();
+    }
+
+    function renderAnalyzeQueue() {
+      const wrap = document.getElementById('anQueueWrap');
+      const grid = document.getElementById('anQueueGrid');
+      const countEl = document.getElementById('anQueueCount');
+      countEl.textContent = String(state.analyzeQueue.length);
+      wrap.classList.toggle('hidden', state.analyzeQueue.length === 0);
+      grid.innerHTML = state.analyzeQueue.map((item, idx) => `
+        <div class="thumb-box">
+          <img src="${item.dataUrl}" alt="queue" onclick="openSingleLightbox(state.analyzeQueue[${idx}].dataUrl, 'キュー画像 #${idx + 1}')" />
+          <span class="thumb-badge">${idx === 0 ? '表紙' : '#' + (idx + 1)}</span>
+          <button class="thumb-del" onclick="removeAnalyzeQueueItem(${idx})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function setAnalyzeProgress(show, pct = 0, msg = '') {
+      const wrap = document.getElementById('anProgressWrap');
+      wrap.classList.toggle('hidden', !show);
+      document.getElementById('anProgressPct').textContent = `${Math.round(pct)}%`;
+      document.getElementById('anProgressMsg').textContent = msg;
+      document.getElementById('anProgressFill').style.width = `${Math.min(100, Math.max(0, pct))}%`;
+    }
+
+    function extractJsonObject(text) {
+      const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      const raw = fenced ? fenced[1].trim() : text.trim();
+      const first = raw.indexOf('{');
+      const last = raw.lastIndexOf('}');
+      if (first === -1 || last === -1) throw new Error('JSON形式が見つかりません');
+      return JSON.parse(raw.slice(first, last + 1));
+    }
+
+    async function callGeminiProportionAnalysis(name, series, heightHint, note, images) {
+      const model = state.settings.analysisModel || 'gemini-2.5-flash';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.settings.apiKey)}`;
+
+      const prompt = [
+        `あなたはアニメ・VTuber・ゲームキャラクターの立体造形・フィギュア化向けプロポーション分析の専門家です。`,
+        `添付された立ち絵・参考画像から、造形検証用の推定プロポーションを分析し、必ず以下のJSON形式のみで返答してください（余計な前置きやマークダウン解説は不要）。`,
+        ``,
+        `対象情報:`,
+        `- キャラクター名: ${name}`,
+        series ? `- 作品名・所属: ${series}` : '',
+        heightHint ? `- 参考身長: ${heightHint}cm` : '- 参考身長: 画像から推定',
+        note ? `- 補足メモ: ${note}` : '',
+        ``,
+        `出力JSONフォーマット:`,
+        `{`,
+        `  "height": 数値(cm, 例: 160),`,
+        `  "bust": 数値(cm, 例: 84),`,
+        `  "waist": 数値(cm, 例: 57),`,
+        `  "hip": 数値(cm, 例: 85),`,
+        `  "cup": "文字列(例: D または C〜D)",`,
+        `  "headRatio": 数値(頭身, 例: 6.5),`,
+        `  "silhouette": "体型シルエット・重心・脚比率の特徴を日本語で簡潔に",`,
+        `  "sculptMemo": "フィギュア造形時の注意点（髪の流れ、衣装の厚み、バランス等）を日本語で具体的に"`,
+        `}`
+      ].filter(Boolean).join('\n');
+
+      const parts = [{ text: prompt }];
+      // 最大6枚を送信してトークン過多を防ぐ
+      for (const img of images.slice(0, 6)) {
+        const parsed = parseDataUrl(img.dataUrl);
+        if (parsed) {
+          parts.push({ inline_data: { mime_type: parsed.mimeType, data: parsed.data } });
+        }
+      }
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: {
+            temperature: 0.3,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error?.message || `API Error (${res.status})`);
+      }
+      const text = (data?.candidates?.[0]?.content?.parts || [])
+        .map(p => p.text || '')
+        .join('\n');
+      return extractJsonObject(text);
+    }
+
+    function buildOfflineEstimate(heightHint, images) {
+      const h = Number(heightHint) || 158;
+      const first = images[0];
+      const aspect = first ? (first.height / Math.max(1, first.width)) : 1.4;
+      const headRatio = aspect > 1.6 ? 6.8 : aspect > 1.2 ? 6.3 : 5.8;
+      const bust = Math.round(h * 0.52);
+      const waist = Math.round(h * 0.36);
+      const hip = Math.round(h * 0.53);
+      return {
+        height: h,
+        bust,
+        waist,
+        hip,
+        cup: 'C〜D',
+        headRatio,
+        silhouette: 'オフライン仮推定（APIキー設定後にAI再分析、または詳細モーダルから数値を調整できます）',
+        sculptMemo: '立ち絵の重心・衣装の広がり・髪ボリュームを確認しながら調整してください。'
+      };
+    }
+
+    async function runAnalysis() {
+      const name = document.getElementById('anName').value.trim();
+      const series = document.getElementById('anSeries').value.trim();
+      const heightHint = document.getElementById('anHeight').value.trim();
+      const note = document.getElementById('anNote').value.trim();
+
+      if (!name) {
+        showToast('キャラクター名を入力してください', 'err');
+        return;
+      }
+      if (state.analyzeQueue.length === 0) {
+        showToast('参考画像を1枚以上追加してください', 'err');
+        return;
+      }
+
+      const btn = document.getElementById('btnRunAnalyze');
+      btn.disabled = true;
+      setAnalyzeProgress(true, 18, '画像を準備中...');
+
+      try {
+        let result;
+        if (state.settings.apiKey) {
+          setAnalyzeProgress(true, 48, `Gemini (${state.settings.analysisModel}) で比率分析中...`);
+          result = await callGeminiProportionAnalysis(name, series, heightHint, note, state.analyzeQueue);
+        } else {
+          setAnalyzeProgress(true, 55, 'オフライン仮推定を生成中...');
+          result = buildOfflineEstimate(heightHint, state.analyzeQueue);
+        }
+
+        setAnalyzeProgress(true, 82, 'ローカルデータベースに保存中...');
+        const imageIds = [];
+        for (const img of state.analyzeQueue) {
+          state.imagesMap.set(img.id, img.dataUrl);
+          await dbPut('images', { id: img.id, dataUrl: img.dataUrl });
+          imageIds.push(img.id);
+        }
+
+        const record = {
+          id: uid('char'),
+          name,
+          series,
+          height: Number(result.height) || Number(heightHint) || 158,
+          bust: Number(result.bust) || 82,
+          waist: Number(result.waist) || 57,
+          hip: Number(result.hip) || 84,
+          cup: String(result.cup || 'C'),
+          headRatio: Number(result.headRatio) || 6.3,
+          silhouette: String(result.silhouette || ''),
+          sculptMemo: String(result.sculptMemo || ''),
+          note,
+          imageIds,
+          coverImageId: imageIds[0],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+
+        state.records.unshift(record);
+        await dbPut('records', record);
+        state.lastRecordId = record.id;
+
+        // フォーム初期化
+        document.getElementById('anName').value = '';
+        document.getElementById('anSeries').value = '';
+        document.getElementById('anHeight').value = '';
+        document.getElementById('anNote').value = '';
+        clearAnalyzeQueue();
+
+        setAnalyzeProgress(true, 100, '登録完了！');
+        renderLastResult(record);
+        updateStatusPills();
+        showToast(`「${record.name}」を登録しました`, 'ok');
+
+        if (state.settings.autoBackup && state.settings.gasUrl) {
+          backupToDrive(false, true);
+        }
+      } catch (err) {
+        showToast(`分析エラー: ${err.message}`, 'err');
+      } finally {
+        btn.disabled = false;
+        setTimeout(() => setAnalyzeProgress(false), 900);
+      }
+    }
+
+    function renderLastResult(rec) {
+      const card = document.getElementById('lastResultCard');
+      const body = document.getElementById('lastResultBody');
+      const cover = state.imagesMap.get(rec.coverImageId || rec.imageIds?.[0]) || '';
+      card.classList.remove('hidden');
+      body.innerHTML = `
+        <div class="row" style="align-items:flex-start;">
+          ${cover ? `<img src="${cover}" style="width:92px; height:122px; object-fit:cover; border-radius:10px; border:1px solid var(--border); cursor:pointer;" onclick="openRecordLightbox('${rec.id}', 0)" />` : ''}
+          <div class="flex-1">
+            <div style="font-weight:800; font-size:16px;">${escapeHtml(rec.name)} <span class="muted">${escapeHtml(rec.series)}</span></div>
+            <div class="bwh-chip" style="margin-top:6px;">${escapeHtml(formatBwhLine(rec))}</div>
+            <div class="rec-meta" style="margin-bottom:6px;">
+              <span>身長: 約${rec.height}cm</span>
+              <span>頭身: 約${rec.headRatio}頭身</span>
+              <span>画像: ${rec.imageIds.length}枚</span>
+            </div>
+            <div class="muted" style="color:#e2e8f0; margin-bottom:4px;"><strong>シルエット:</strong> ${escapeHtml(rec.silhouette)}</div>
+            <div class="muted" style="color:#cbd5e1;"><strong>造形メモ:</strong> ${escapeHtml(rec.sculptMemo)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openFigureFromLast() {
+      if (!state.lastRecordId) return;
+      const rec = state.records.find(r => r.id === state.lastRecordId);
+      if (!rec) return;
+      openFigureWithImage(rec.id, rec.coverImageId || rec.imageIds[0]);
+    }
+
+    function copyLastMarkdown() {
+      const rec = state.records.find(r => r.id === state.lastRecordId);
+      if (!rec) return;
+      navigator.clipboard.writeText(buildMarkdownLedger(rec)).then(
+        () => showToast('台帳テキストをコピーしました', 'ok'),
+        () => showToast('コピー失敗', 'err')
+      );
+    }
+
+    // =========================================================================
+    // List Tab & Detail Modal
+    // =========================================================================
+    function renderList() {
+      const q = (document.getElementById('listSearch').value || '').trim().toLowerCase();
+      const sort = document.getElementById('listSort').value;
+      const grid = document.getElementById('recordsGrid');
+      const emptyBox = document.getElementById('emptyListBox');
+
+      let list = state.records.filter(r => {
+        if (!q) return true;
+        const hay = `${r.name} ${r.series} ${r.silhouette} ${r.sculptMemo} ${r.note}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      list.sort((a, b) => {
+        if (sort === 'name') return String(a.name).localeCompare(String(b.name), 'ja');
+        if (sort === 'bust') return (Number(b.bust) || 0) - (Number(a.bust) || 0);
+        if (sort === 'head') return (Number(b.headRatio) || 0) - (Number(a.headRatio) || 0);
+        if (sort === 'height') return (Number(b.height) || 0) - (Number(a.height) || 0);
+        return String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || ''));
+      });
+
+      document.getElementById('listSummaryText').textContent = `${list.length}件 / 全${state.records.length}件`;
+      emptyBox.classList.toggle('hidden', state.records.length > 0);
+
+      grid.innerHTML = list.map(rec => {
+        const coverId = rec.coverImageId || rec.imageIds?.[0];
+        const coverSrc = coverId ? state.imagesMap.get(coverId) : '';
+        const coverIdx = Math.max(0, (rec.imageIds || []).indexOf(coverId));
+        return `
+          <article class="rec-card">
+            <div class="rec-top">
+              <div class="rec-thumb">
+                ${coverSrc
+                  ? `<img src="${coverSrc}" alt="${escapeHtml(rec.name)}" onclick="openRecordLightbox('${rec.id}', ${coverIdx})" />`
+                  : `<div style="width:100%;height:100%;display:grid;place-items:center;color:var(--text-dim);font-size:11px;">No Image</div>`}
+                ${coverId ? `<button class="thumb-action" title="この画像をフィギュア変換" onclick="event.stopPropagation(); openFigureWithImage('${rec.id}', '${coverId}')">🗿</button>` : ''}
+              </div>
+              <div class="rec-info">
+                <h3 class="rec-name">${escapeHtml(rec.name)}</h3>
+                <div class="rec-series">${escapeHtml(rec.series || '作品未設定')}</div>
+                <div class="bwh-chip">${escapeHtml(formatBwhLine(rec))}</div>
+                <div class="rec-meta">
+                  <span>📏 ${rec.height || '?'}cm</span>
+                  <span>📐 ${rec.headRatio || '?'}頭身</span>
+                  <span>🖼️ ${(rec.imageIds || []).length}枚</span>
+                </div>
+              </div>
+            </div>
+            <div class="rec-foot">
+              <button class="btn btn-sm flex-1" onclick="openDetailModal('${rec.id}')">✏️ 詳細・編集</button>
+              <button class="btn btn-sm btn-emerald" onclick="openFigureWithImage('${rec.id}', '${coverId || ''}')">🗿 フィギュア</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openDetailModal(recId) {
+      const rec = state.records.find(r => r.id === recId);
+      if (!rec) return;
+      state.modalRecordId = rec.id;
+      document.getElementById('mdTitle').textContent = `✏️ ${rec.name} の詳細・編集`;
+      document.getElementById('mdName').value = rec.name || '';
+      document.getElementById('mdSeries').value = rec.series || '';
+      document.getElementById('mdHeight').value = rec.height ?? '';
+      document.getElementById('mdBust').value = rec.bust ?? '';
+      document.getElementById('mdWaist').value = rec.waist ?? '';
+      document.getElementById('mdHip').value = rec.hip ?? '';
+      document.getElementById('mdCup').value = rec.cup || '';
+      document.getElementById('mdHeadRatio').value = rec.headRatio ?? '';
+      document.getElementById('mdSilhouette').value = rec.silhouette || '';
+      document.getElementById('mdSculptMemo').value = rec.sculptMemo || '';
+      renderModalImages(rec);
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.remove('open');
+      state.modalRecordId = null;
+    }
+
+    function renderModalImages(rec) {
+      const grid = document.getElementById('mdImagesGrid');
+      const ids = rec.imageIds || [];
+      const coverId = rec.coverImageId || ids[0];
+      grid.innerHTML = ids.map((id, idx) => {
+        const src = state.imagesMap.get(id) || '';
+        const isCover = id === coverId;
+        return `
+          <div class="thumb-box ${isCover ? 'selected' : ''}">
+            ${src ? `<img src="${src}" onclick="openRecordLightbox('${rec.id}', ${idx})" />` : ''}
+            <span class="thumb-badge">${isCover ? '表紙' : '#' + (idx + 1)}</span>
+            <button class="thumb-del" onclick="removeModalImage('${id}')">✕</button>
+            ${!isCover ? `<button class="thumb-action-left" onclick="setModalCover('${id}')">★表紙</button>` : ''}
+            <button class="thumb-action" onclick="closeDetailModal(); openFigureWithImage('${rec.id}', '${id}')">🗿変換</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function addFilesToModalRecord(files) {
+      const rec = state.records.find(r => r.id === state.modalRecordId);
+      if (!rec) return;
+      const list = Array.from(files || []).filter(f => f.type.startsWith('image/'));
+      if (!list.length) return;
+      for (const f of list) {
+        const item = await fileToCompressedImage(f);
+        state.imagesMap.set(item.id, item.dataUrl);
+        await dbPut('images', { id: item.id, dataUrl: item.dataUrl });
+        rec.imageIds.push(item.id);
+      }
+      rec.updatedAt = new Date().toISOString();
+      await dbPut('records', rec);
+      renderModalImages(rec);
+      renderList();
+      updateStatusPills();
+      showToast(`${list.length}枚を追加しました`, 'ok');
+      if (state.settings.autoBackup && state.settings.gasUrl) backupToDrive(false, true);
+    }
+
+    async function addUrlsToModalRecord() {
+      const rec = state.records.find(r => r.id === state.modalRecordId);
+      if (!rec) return;
+      const inp = document.getElementById('mdAddUrlInput');
+      const urls = inp.value.trim().split(/[\s,]+/).filter(Boolean);
+      if (!urls.length) return;
+      let added = 0;
+      for (const u of urls) {
+        try {
+          const item = await fetchImageFromUrl(u);
+          state.imagesMap.set(item.id, item.dataUrl);
+          await dbPut('images', { id: item.id, dataUrl: item.dataUrl });
+          rec.imageIds.push(item.id);
+          added++;
+        } catch (err) {
+          showToast(err.message, 'err');
+        }
+      }
+      if (added > 0) {
+        inp.value = '';
+        rec.updatedAt = new Date().toISOString();
+        await dbPut('records', rec);
+        renderModalImages(rec);
+        renderList();
+        updateStatusPills();
+        showToast(`${added}枚のURL画像を追加しました`, 'ok');
+        if (state.settings.autoBackup && state.settings.gasUrl) backupToDrive(false, true);
+      }
+    }
+
+    async function setModalCover(imgId) {
+      const rec = state.records.find(r => r.id === state.modalRecordId);
+      if (!rec) return;
+      rec.coverImageId = imgId;
+      rec.updatedAt = new Date().toISOString();
+      await dbPut('records', rec);
+      renderModalImages(rec);
+      renderList();
+      showToast('表紙画像を変更しました', 'ok');
+    }
+
+    async function removeModalImage(imgId) {
+      const rec = state.records.find(r => r.id === state.modalRecordId);
+      if (!rec) return;
+      rec.imageIds = rec.imageIds.filter(id => id !== imgId);
+      if (rec.coverImageId === imgId) rec.coverImageId = rec.imageIds[0] || null;
+      rec.updatedAt = new Date().toISOString();
+      await dbPut('records', rec);
+      renderModalImages(rec);
+      renderList();
+      showToast('画像を削除しました');
+    }
+
+    async function saveModalRecord() {
+      const rec = state.records.find(r => r.id === state.modalRecordId);
+      if (!rec) return;
+      rec.name = document.getElementById('mdName').value.trim() || rec.name;
+      rec.series = document.getElementById('mdSeries').value.trim();
+      rec.height = Number(document.getElementById('mdHeight').value) || rec.height;
+      rec.bust = Number(document.getElementById('mdBust').value) || rec.bust;
+      rec.waist = Number(document.getElementById('mdWaist').value) || rec.waist;
+      rec.hip = Number(document.getElementById('mdHip').value) || rec.hip;
+      rec.cup = document.getElementById('mdCup').value.trim();
+      rec.headRatio = Number(document.getElementById('mdHeadRatio').value) || rec.headRatio;
+      rec.silhouette = document.getElementById('mdSilhouette').value.trim();
+      rec.sculptMemo = document.getElementById('mdSculptMemo').value.trim();
+      rec.updatedAt = new Date().toISOString();
+
+      await dbPut('records', rec);
+      closeDetailModal();
+      renderList();
+      showToast('変更を保存しました', 'ok');
+      if (state.settings.autoBackup && state.settings.gasUrl) backupToDrive(false, true);
+    }
+
+    async function deleteModalRecord() {
+      const rec = state.records.find(r => r.id === state.modalRecordId);
+      if (!rec) return;
+      if (!confirm(`「${rec.name}」を完全に削除しますか？`)) return;
+      state.records = state.records.filter(r => r.id !== rec.id);
+      await dbDelete('records', rec.id);
+      closeDetailModal();
+      renderList();
+      updateStatusPills();
+      showToast(`「${rec.name}」を削除しました`);
+      if (state.settings.autoBackup && state.settings.gasUrl) backupToDrive(false, true);
+    }
+
+    function copyModalMarkdown() {
+      const rec = state.records.find(r => r.id === state.modalRecordId);
+      if (!rec) return;
+      navigator.clipboard.writeText(buildMarkdownLedger(rec)).then(
+        () => showToast('台帳テキストをコピーしました', 'ok'),
+        () => showToast('コピー失敗', 'err')
+      );
+    }
+
+    // =========================================================================
+    // Figure Tab (Individual Image Conversion, Outfit/Pose Ref, Progress, Forge)
+    // =========================================================================
+    function initFigurePresetDefaults() {
+      document.getElementById('figMaterialCustom').value = MATERIAL_PRESETS.standard_pvc;
+      document.getElementById('figBaseCustom').value = BASE_PRESETS.clear_studio;
+      document.getElementById('figLoraCustom').value = LORA_PRESETS.pvc12;
+    }
+
+    function onPresetChange(kind) {
+      if (kind === 'outfit') {
+        const val = document.getElementById('figOutfitPreset').value;
+        document.getElementById('figOutfitCustom').value = OUTFIT_PRESETS[val] || '';
+        if (state.outfitRef) clearOutfitRef(true);
+      } else if (kind === 'pose') {
+        const val = document.getElementById('figPosePreset').value;
+        document.getElementById('figPoseCustom').value = POSE_PRESETS[val] || '';
+        if (state.poseRef) clearPoseRef(true);
+      } else if (kind === 'material') {
+        const val = document.getElementById('figMaterialPreset').value;
+        if (val !== 'custom') document.getElementById('figMaterialCustom').value = MATERIAL_PRESETS[val] || '';
+      } else if (kind === 'base') {
+        const val = document.getElementById('figBasePreset').value;
+        if (val !== 'custom') document.getElementById('figBaseCustom').value = BASE_PRESETS[val] || '';
+      } else if (kind === 'lora') {
+        const val = document.getElementById('figLoraPreset').value;
+        if (val !== 'custom') document.getElementById('figLoraCustom').value = LORA_PRESETS[val] || '';
+      }
+      updateForgeOutputs();
+    }
+
+    function onCustomInput(kind) {
+      if (kind === 'outfit') {
+        if (document.getElementById('figOutfitCustom').value.trim()) {
+          document.getElementById('figOutfitPreset').value = 'custom';
+        }
+      } else if (kind === 'pose') {
+        if (document.getElementById('figPoseCustom').value.trim()) {
+          document.getElementById('figPosePreset').value = 'custom';
+        }
+      } else if (kind === 'material') {
+        document.getElementById('figMaterialPreset').value = 'custom';
+      } else if (kind === 'base') {
+        document.getElementById('figBasePreset').value = 'custom';
+      } else if (kind === 'lora') {
+        document.getElementById('figLoraPreset').value = 'custom';
+      }
+      updateForgeOutputs();
+    }
+
+    function openFigureWithImage(recordId, imageId) {
+      state.selectedRecordId = recordId;
+      state.selectedImageId = imageId || null;
+      switchTab('figure');
+    }
+
+    function onFigureRecordChange() {
+      state.selectedRecordId = document.getElementById('figRecordSelect').value || null;
+      const rec = state.records.find(r => r.id === state.selectedRecordId);
+      state.selectedImageId = rec ? (rec.coverImageId || rec.imageIds?.[0] || null) : null;
+      renderFigureTab();
+    }
+
+    function selectFigureImage(imgId) {
+      state.selectedImageId = imgId;
+      renderFigureTab();
+    }
+
+    async function setRefImage(kind, fileOrUrl, isUrl = false) {
+      try {
+        const item = isUrl ? await fetchImageFromUrl(fileOrUrl) : await fileToCompressedImage(fileOrUrl);
+        if (kind === 'outfit') {
+          state.outfitRef = item;
+          document.getElementById('outfitRefImg').src = item.dataUrl;
+          document.getElementById('outfitRefPreviewWrap').classList.remove('hidden');
+          document.getElementById('btnClearOutfitRef').classList.remove('hidden');
+          document.getElementById('outfitRefCard').classList.add('active-ref');
+          showToast('衣装参考画像をセットしました（最優先適用）', 'ok');
+        } else {
+          state.poseRef = item;
+          document.getElementById('poseRefImg').src = item.dataUrl;
+          document.getElementById('poseRefPreviewWrap').classList.remove('hidden');
+          document.getElementById('btnClearPoseRef').classList.remove('hidden');
+          document.getElementById('poseRefCard').classList.add('active-ref');
+          showToast('参考ポーズ画像をセットしました（最優先適用）', 'ok');
+        }
+        updateForgeOutputs();
+      } catch (err) {
+        showToast(`画像読込エラー: ${err.message}`, 'err');
+      }
+    }
+
+    function clearOutfitRef(silent = false) {
+      state.outfitRef = null;
+      document.getElementById('outfitRefPreviewWrap').classList.add('hidden');
+      document.getElementById('btnClearOutfitRef').classList.add('hidden');
+      document.getElementById('outfitRefCard').classList.remove('active-ref');
+      if (!silent) showToast('衣装参考画像を解除しました');
+      updateForgeOutputs();
+    }
+
+    function clearPoseRef(silent = false) {
+      state.poseRef = null;
+      document.getElementById('poseRefPreviewWrap').classList.add('hidden');
+      document.getElementById('btnClearPoseRef').classList.add('hidden');
+      document.getElementById('poseRefCard').classList.remove('active-ref');
+      if (!silent) showToast('参考ポーズ画像を解除しました');
+      updateForgeOutputs();
+    }
+
+    async function loadRefFromUrl(kind) {
+      const inp = document.getElementById(kind === 'outfit' ? 'outfitUrlInput' : 'poseUrlInput');
+      const u = inp.value.trim();
+      if (!u) return;
+      await setRefImage(kind, u, true);
+      inp.value = '';
+    }
+
+    function renderFigureTab() {
+      const sel = document.getElementById('figRecordSelect');
+      if (state.records.length === 0) {
+        sel.innerHTML = '<option value="">（分析データがありません）</option>';
+        document.getElementById('figImagePicker').innerHTML = '<div class="muted">先にキャラクターを登録してください</div>';
+        document.getElementById('figTargetMeta').textContent = '未選択';
+        document.getElementById('figSourceStage').innerHTML = '<span class="muted">画像なし</span>';
+        document.getElementById('figResultStage').innerHTML = '<span class="muted">未生成</span>';
+        document.getElementById('bodyRatioSvgWrap').innerHTML = '<span class="muted">データなし</span>';
+        updateForgeOutputs();
+        return;
+      }
+
+      if (!state.selectedRecordId || !state.records.some(r => r.id === state.selectedRecordId)) {
+        state.selectedRecordId = state.records[0].id;
+      }
+      const rec = state.records.find(r => r.id === state.selectedRecordId);
+      const ids = rec.imageIds || [];
+      if (!state.selectedImageId || !ids.includes(state.selectedImageId)) {
+        state.selectedImageId = rec.coverImageId || ids[0] || null;
+      }
+
+      sel.innerHTML = state.records.map(r =>
+        `<option value="${r.id}" ${r.id === rec.id ? 'selected' : ''}>${escapeHtml(r.name)}${r.series ? ' / ' + escapeHtml(r.series) : ''} (${(r.imageIds || []).length}枚)</option>`
+      ).join('');
+
+      document.getElementById('figTargetMeta').textContent = `${formatBwhLine(rec)} / ${rec.headRatio}頭身`;
+
+      // Picker
+      const picker = document.getElementById('figImagePicker');
+      picker.innerHTML = ids.map((id, idx) => {
+        const src = state.imagesMap.get(id) || '';
+        const isActive = id === state.selectedImageId;
+        const isDone = state.generatedFigures.has(id);
+        return `
+          <div class="picker-item ${isActive ? 'active' : ''}" onclick="selectFigureImage('${id}')">
+            ${src ? `<img src="${src}" alt="#${idx + 1}" />` : ''}
+            <span class="thumb-badge ${isDone ? 'done' : ''}">${isDone ? '済' : '#' + (idx + 1)}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Source Preview
+      const srcIdx = ids.indexOf(state.selectedImageId);
+      const srcUrl = state.selectedImageId ? state.imagesMap.get(state.selectedImageId) : '';
+      document.getElementById('figSourceLabel').textContent = `変換元の参考画像 (#${srcIdx + 1})`;
+      document.getElementById('figSourceStage').innerHTML = srcUrl
+        ? `<img src="${srcUrl}" onclick="openFigureCompareLightbox(0)" />`
+        : '<span class="muted">画像なし</span>';
+
+      // Generated Preview
+      const gen = state.selectedImageId ? state.generatedFigures.get(state.selectedImageId) : null;
+      document.getElementById('btnZoomGenerated').disabled = !gen;
+      document.getElementById('btnSaveGenerated').disabled = !gen;
+      document.getElementById('figGenTimeLabel').textContent = gen ? `生成済 (${gen.aspect || 'auto'} / ${gen.createdAt})` : '未生成';
+      document.getElementById('figResultStage').innerHTML = gen
+        ? `<img src="${gen.dataUrl}" onclick="openFigureCompareLightbox(1)" />`
+        : '<span class="muted">「✨ この条件でフィギュア画像を生成」を押すとここに表示されます</span>';
+
+      renderBodyRatioSvg(rec);
+      updateForgeOutputs();
+    }
+
+    function renderBodyRatioSvg(rec) {
+      const wrap = document.getElementById('bodyRatioSvgWrap');
+      const hr = Math.max(3, Math.min(9, Number(rec.headRatio) || 6.5));
+      const b = Number(rec.bust) || 82;
+      const w = Number(rec.waist) || 57;
+      const h = Number(rec.hip) || 84;
+      document.getElementById('svgGuideLabel').textContent = `約${hr}頭身 | B:${b} / W:${w} / H:${h} (${rec.cup || '-'})`;
+
+      const totalH = 180;
+      const headH = totalH / hr;
+      const cx = 110;
+      const scaleW = 0.45;
+      const bw = Math.max(14, (b / 2) * scaleW);
+      const ww = Math.max(10, (w / 2) * scaleW);
+      const hw = Math.max(15, (h / 2) * scaleW);
+
+      const yTop = 10;
+      const yHeadEnd = yTop + headH;
+      const yShoulder = yHeadEnd + headH * 0.25;
+      const yBust = yHeadEnd + headH * 0.95;
+      const yWaist = yHeadEnd + headH * 1.65;
+      const yHip = yHeadEnd + headH * 2.35;
+      const yFeet = yTop + totalH;
+
+      let gridLines = '';
+      for (let i = 0; i <= Math.ceil(hr); i++) {
+        const y = yTop + i * headH;
+        if (y <= yFeet + 2) {
+          gridLines += `<line x1="20" y1="${y.toFixed(1)}" x2="210" y2="${y.toFixed(1)}" stroke="#1e293b" stroke-dasharray="3 3" />`;
+          gridLines += `<text x="6" y="${(y + 3).toFixed(1)}" fill="#64748b" font-size="9">${i}</text>`;
+        }
+      }
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 240 205" width="240" height="205" xmlns="http://www.w3.org/2000/svg">
+          ${gridLines}
+          <ellipse cx="${cx}" cy="${(yTop + headH / 2).toFixed(1)}" rx="${(headH * 0.38).toFixed(1)}" ry="${(headH * 0.48).toFixed(1)}" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="1.5"/>
+          <path d="M ${(cx - bw * 0.85).toFixed(1)} ${yShoulder.toFixed(1)}
+                   Q ${(cx - bw).toFixed(1)} ${yBust.toFixed(1)} ${(cx - ww).toFixed(1)} ${yWaist.toFixed(1)}
+                   Q ${(cx - hw).toFixed(1)} ${yHip.toFixed(1)} ${(cx - hw * 0.48).toFixed(1)} ${yFeet.toFixed(1)}
+                   L ${(cx - 4).toFixed(1)} ${yFeet.toFixed(1)}
+                   L ${cx} ${(yHip + 12).toFixed(1)}
+                   L ${(cx + 4).toFixed(1)} ${yFeet.toFixed(1)}
+                   L ${(cx + hw * 0.48).toFixed(1)} ${yFeet.toFixed(1)}
+                   Q ${(cx + hw).toFixed(1)} ${yHip.toFixed(1)} ${(cx + ww).toFixed(1)} ${yWaist.toFixed(1)}
+                   Q ${(cx + bw).toFixed(1)} ${yBust.toFixed(1)} ${(cx + bw * 0.85).toFixed(1)} ${yShoulder.toFixed(1)} Z"
+                fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="1.6"/>
+          <text x="166" y="${yBust.toFixed(1)}" fill="#7dd3fc" font-size="10" font-weight="700">B ${b}</text>
+          <text x="166" y="${yWaist.toFixed(1)}" fill="#a7f3d0" font-size="10" font-weight="700">W ${w}</text>
+          <text x="166" y="${yHip.toFixed(1)}" fill="#c4b5fd" font-size="10" font-weight="700">H ${h}</text>
+        </svg>
+      `;
+    }
+
+    function setFigureProgress(show, pct = 0, msg = '', elapsedSec = 0) {
+      ['Top', 'Preview'].forEach(suf => {
+        document.getElementById(`figProgress${suf}`).classList.toggle('hidden', !show);
+        document.getElementById(`figProgressMsg${suf}`).textContent = msg;
+        document.getElementById(`figProgressPct${suf}`).textContent = `${Math.round(pct)}% (${elapsedSec}s)`;
+        document.getElementById(`figProgressFill${suf}`).style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      });
+    }
+
+    function buildFigureInstructions(rec) {
+      const scale = document.getElementById('figScale').value;
+      const outfitPreset = document.getElementById('figOutfitPreset').value;
+      const outfitCustom = document.getElementById('figOutfitCustom').value.trim();
+      const posePreset = document.getElementById('figPosePreset').value;
+      const poseCustom = document.getElementById('figPoseCustom').value.trim();
+      const material = document.getElementById('figMaterialCustom').value.trim() || MATERIAL_PRESETS.standard_pvc;
+      const base = document.getElementById('figBaseCustom').value.trim() || BASE_PRESETS.clear_studio;
+
+      const imageRoles = ['Image 1: Character reference (strictly preserve face, eyes, hairstyle, hair color, and body proportions).'];
+      let imgNum = 2;
+      let outfitIdx = null;
+      let poseIdx = null;
+
+      if (state.outfitRef) {
+        outfitIdx = imgNum++;
+        imageRoles.push(`Image ${outfitIdx}: Outfit reference (dress the character from Image 1 in the exact outfit design, colors, and details shown in Image ${outfitIdx}).`);
+      }
+      if (state.poseRef) {
+        poseIdx = imgNum++;
+        imageRoles.push(`Image ${poseIdx}: Pose & camera angle reference (match the exact body pose, limb positions, and framing from Image ${poseIdx}, while keeping the character's identity and proportions from Image 1).`);
+      }
+
+      const outfitInstruction = state.outfitRef
+        ? `Wear the exact outfit from Image ${outfitIdx}.${outfitCustom ? ' Additional outfit note: ' + outfitCustom : ''}`
+        : (outfitPreset === 'original' && !outfitCustom
+            ? 'Faithfully recreate the exact outfit, accessories, and colors from Image 1. Do not add random weapons or objects not present in Image 1.'
+            : `Change outfit to: ${outfitCustom || OUTFIT_PRESETS[outfitPreset]}. Keep face, hair, and body proportions identical to Image 1.`);
+
+      const poseInstruction = state.poseRef
+        ? `Strictly follow the exact pose, posture, and camera angle from Image ${poseIdx}.${poseCustom ? ' Extra pose note: ' + poseCustom : ''}`
+        : (posePreset === 'original' && !poseCustom
+            ? 'Strictly preserve the exact pose, limb arrangement, facial expression, and camera angle from Image 1 (if lying down or sitting, keep that exact pose as a sculpted figure rather than forcing a standing pose).'
+            : `Pose: ${poseCustom || POSE_PRESETS[posePreset]}.`);
+
+      const propLine = `Target sculpted proportions: ~${rec.headRatio} heads tall, B/W/H approx ${rec.bust}/${rec.waist}/${rec.hip}cm (${rec.cup || 'balanced'} cup silhouette).`;
+
+      return [
+        `Create a photorealistic product photograph of a physical ${scale} based on the attached reference image(s).`,
+        ...imageRoles,
+        `Character: ${rec.name}${rec.series ? ` (${rec.series})` : ''}.`,
+        propLine,
+        `Outfit rule: ${outfitInstruction}`,
+        `Pose rule: ${poseInstruction}`,
+        `Material & Paint: ${material}.`,
+        `Display Base & Lighting: ${base}.`,
+        `Render as a real tangible 3D physical collectible PVC figurine photographed with a macro studio lens — NOT a 2D anime illustration.`
+      ].join('\n');
+    }
+
+    function updateForgeOutputs() {
+      const rec = state.records.find(r => r.id === state.selectedRecordId);
+      const promptEl = document.getElementById('forgePromptOut');
+      const jsonEl = document.getElementById('forgeJsonOut');
+      if (!rec) {
+        promptEl.textContent = 'キャラクターを選択すると自動生成されます。';
+        jsonEl.textContent = '{}';
+        return;
+      }
+
+      const scale = document.getElementById('figScale').value;
+      const outfitPreset = document.getElementById('figOutfitPreset').value;
+      const outfitCustom = document.getElementById('figOutfitCustom').value.trim();
+      const posePreset = document.getElementById('figPosePreset').value;
+      const poseCustom = document.getElementById('figPoseCustom').value.trim();
+      const material = document.getElementById('figMaterialCustom').value.trim();
+      const base = document.getElementById('figBaseCustom').value.trim();
+      const lora = document.getElementById('figLoraCustom').value.trim();
+
+      const posParts = [
+        'masterpiece, best quality, ultra detailed product photo of physical PVC anime figure',
+        scale,
+        lora,
+        `${rec.name}${rec.series ? ', ' + rec.series : ''}`,
+        `${rec.headRatio}-heads-tall body proportion`,
+        outfitCustom || OUTFIT_PRESETS[outfitPreset] || 'faithful original outfit',
+        poseCustom || POSE_PRESETS[posePreset] || 'exact original pose',
+        material,
+        base
+      ].filter(Boolean);
+
+      const negPrompt = '2d illustration, flat shading, sketch, lineart, anime screenshot, watermark, text, blurry, deformed anatomy, extra limbs, fused fingers, lowres';
+
+      promptEl.textContent = `【Positive】\n${posParts.join(', ')}\n\n【Negative】\n${negPrompt}`;
+
+      const srcUrl = state.selectedImageId ? state.imagesMap.get(state.selectedImageId) : '';
+      const payload = {
+        prompt: posParts.join(', '),
+        negative_prompt: negPrompt,
+        init_images: srcUrl ? ['<SELECTED_CHARACTER_IMAGE_BASE64>'] : [],
+        denoising_strength: state.outfitRef || state.poseRef ? 0.62 : 0.48,
+        steps: 28,
+        cfg_scale: 6.5,
+        sampler_name: 'DPM++ 2M Karras',
+        width: 768,
+        height: 1024,
+        alwayson_scripts: state.poseRef ? {
+          controlnet: {
+            args: [{
+              enabled: true,
+              module: 'openpose_full',
+              model: 'control_v11p_sd15_openpose',
+              weight: 0.9,
+              input_image: '<POSE_REFERENCE_IMAGE_BASE64>'
+            }]
+          }
+        } : {}
+      };
+      jsonEl.textContent = JSON.stringify(payload, null, 2);
+    }
+
+    async function generateFigureImage() {
+      if (state.isGeneratingFigure) return;
+      const rec = state.records.find(r => r.id === state.selectedRecordId);
+      if (!rec || !state.selectedImageId) {
+        showToast('キャラクターと変換元画像を選択してください', 'err');
+        return;
+      }
+      if (!state.settings.apiKey) {
+        showToast('「⚙ API・設定」でGemini APIキーを入力してください', 'err');
+        switchTab('settings');
+        return;
+      }
+
+      const srcDataUrl = state.imagesMap.get(state.selectedImageId);
+      if (!srcDataUrl) {
+        showToast('変換元画像が見つかりません', 'err');
+        return;
+      }
+
+      state.isGeneratingFigure = true;
+      const btn = document.getElementById('btnGenFigure');
+      btn.disabled = true;
+
+      const startTime = Date.now();
+      let timerId = null;
+      const updateStep = (pct, msg) => {
+        const sec = Math.floor((Date.now() - startTime) / 1000);
+        setFigureProgress(true, pct, msg, sec);
+      };
+
+      updateStep(12, '参考画像とプロポーション条件を準備中...');
+      timerId = setInterval(() => {
+        const sec = Math.floor((Date.now() - startTime) / 1000);
+        if (sec < 4) updateStep(28, 'キャラクターの特徴と比率を解析中...');
+        else if (sec < 10) updateStep(54, 'ポーズ・衣装を反映してフィギュアを造形中...');
+        else if (sec < 18) updateStep(78, 'PVC質感・塗装・台座ライティングを仕上げ中...');
+        else updateStep(90, '高精細レンダリングを最終調整中...');
+      }, 900);
+
+      try {
+        // アスペクト比決定
+        let aspect = document.getElementById('figAspect').value;
+        if (aspect === 'auto') {
+          const refForAspect = state.poseRef ? state.poseRef.dataUrl : srcDataUrl;
+          const dim = await getImageDimensions(refForAspect);
+          aspect = pickBestAspectRatio(dim.width, dim.height);
+        }
+
+        const promptText = buildFigureInstructions(rec);
+        const parts = [{ text: promptText }];
+
+        const p1 = parseDataUrl(srcDataUrl);
+        if (p1) parts.push({ inline_data: { mime_type: p1.mimeType, data: p1.data } });
+        if (state.outfitRef) {
+          const p2 = parseDataUrl(state.outfitRef.dataUrl);
+          if (p2) parts.push({ inline_data: { mime_type: p2.mimeType, data: p2.data } });
+        }
+        if (state.poseRef) {
+          const p3 = parseDataUrl(state.poseRef.dataUrl);
+          if (p3) parts.push({ inline_data: { mime_type: p3.mimeType, data: p3.data } });
+        }
+
+        const model = state.settings.imageModel || 'gemini-2.5-flash-image';
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.settings.apiKey)}`;
+
+        const body = {
+          contents: [{ parts }],
+          generationConfig: {
+            responseModalities: ['TEXT', 'IMAGE'],
+            imageConfig: { aspectRatio: aspect }
+          }
+        };
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `HTTP ${res.status}`);
+        }
+
+        const respParts = data?.candidates?.[0]?.content?.parts || [];
+        const imgPart = respParts.find(p => p.inlineData || p.inline_data);
+        if (!imgPart) {
+          const textFallback = respParts.map(p => p.text || '').join(' ').trim();
+          throw new Error(textFallback || '画像が返却されませんでした（モデル名や条件を見直してください）');
+        }
+        const inline = imgPart.inlineData || imgPart.inline_data;
+        const mime = inline.mimeType || inline.mime_type || 'image/png';
+        const outUrl = `data:${mime};base64,${inline.data}`;
+
+        updateStep(100, 'フィギュア画像の生成が完了しました！');
+        state.generatedFigures.set(state.selectedImageId, {
+          dataUrl: outUrl,
+          createdAt: nowTimeStr(),
+          aspect
+        });
+        renderFigureTab();
+        showToast('フィギュア画像を生成しました！', 'ok');
+      } catch (err) {
+        showToast(`生成エラー: ${err.message}`, 'err');
+      } finally {
+        clearInterval(timerId);
+        state.isGeneratingFigure = false;
+        btn.disabled = false;
+        setTimeout(() => setFigureProgress(false), 1100);
+      }
+    }
+
+    function downloadGeneratedFigure() {
+      const gen = state.selectedImageId ? state.generatedFigures.get(state.selectedImageId) : null;
+      const rec = state.records.find(r => r.id === state.selectedRecordId);
+      if (!gen) return;
+      const a = document.createElement('a');
+      a.href = gen.dataUrl;
+      a.download = `${(rec?.name || 'figure').replace(/[\\/:*?"<>|]/g, '_')}_figure.png`;
+      a.click();
+    }
+
+    // =========================================================================
+    // Lightbox (Zoom + Prev/Next Compare)
+    // =========================================================================
+    function openLightbox(items, startIdx = 0) {
+      if (!items || !items.length) return;
+      state.lightbox.items = items;
+      state.lightbox.index = Math.max(0, Math.min(items.length - 1, startIdx));
+      state.lightbox.zoom = 1;
+      renderLightbox();
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function openSingleLightbox(src, title) {
+      openLightbox([{ src, title }], 0);
+    }
+
+    function openRecordLightbox(recordId, startIdx = 0) {
+      const rec = state.records.find(r => r.id === recordId);
+      if (!rec) return;
+      const items = (rec.imageIds || [])
+        .map((id, i) => ({
+          src: state.imagesMap.get(id),
+          title: `${rec.name} (#${i + 1})`,
+          recordId: rec.id,
+          imageId: id
+        }))
+        .filter(x => x.src);
+      openLightbox(items, startIdx);
+    }
+
+    function openFigureCompareLightbox(startIdx = 0) {
+      const rec = state.records.find(r => r.id === state.selectedRecordId);
+      const srcUrl = state.selectedImageId ? state.imagesMap.get(state.selectedImageId) : '';
+      const gen = state.selectedImageId ? state.generatedFigures.get(state.selectedImageId) : null;
+      const items = [];
+      if (srcUrl) items.push({ src: srcUrl, title: `${rec?.name || ''} — 変換元の参考画像` });
+      if (gen) items.push({ src: gen.dataUrl, title: `${rec?.name || ''} — 生成フィギュア画像` });
+      if (!items.length) return;
+      openLightbox(items, Math.min(startIdx, items.length - 1));
+    }
+
+    function renderLightbox() {
+      const { items, index, zoom } = state.lightbox;
+      const cur = items[index];
+      if (!cur) return;
+      document.getElementById('lbTitle').textContent = cur.title || 'プレビュー';
+      document.getElementById('lbCounter').textContent = `${index + 1} / ${items.length}`;
+      const img = document.getElementById('lbImg');
+      img.src = cur.src;
+      img.style.transform = `scale(${zoom})`;
+      document.getElementById('lbZoomPct').textContent = `${Math.round(zoom * 100)}%`;
+      document.getElementById('lbPrevBtn').classList.toggle('hidden', items.length <= 1);
+      document.getElementById('lbNextBtn').classList.toggle('hidden', items.length <= 1);
+      document.getElementById('lbToFigureBtn').classList.toggle('hidden', !(cur.recordId && cur.imageId));
+    }
+
+    function lbStep(delta) {
+      const len = state.lightbox.items.length;
+      if (len <= 1) return;
+      state.lightbox.index = (state.lightbox.index + delta + len) % len;
+      state.lightbox.zoom = 1;
+      renderLightbox();
+    }
+
+    function lbZoom(delta) {
+      state.lightbox.zoom = Math.max(0.5, Math.min(3.0, state.lightbox.zoom + delta));
+      renderLightbox();
+    }
+
+    function lbZoomReset() {
+      state.lightbox.zoom = 1;
+      renderLightbox();
+    }
+
+    function sendLightboxImageToFigure() {
+      const cur = state.lightbox.items[state.lightbox.index];
+      if (cur && cur.recordId && cur.imageId) {
+        closeLightbox();
+        openFigureWithImage(cur.recordId, cur.imageId);
+      }
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    // =========================================================================
+    // Google Drive (GAS) Sync & Local JSON Backup
+    // =========================================================================
+    function setSyncProgress(show, pct = 0, msg = '') {
+      const wrap = document.getElementById('syncProgressWrap');
+      wrap.classList.toggle('hidden', !show);
+      document.getElementById('syncProgressMsg').textContent = msg;
+      document.getElementById('syncProgressPct').textContent = `${Math.round(pct)}%`;
+      document.getElementById('syncProgressFill').style.width = `${Math.min(100, Math.max(0, pct))}%`;
+    }
+
+    async function postToGas(gasUrl, payload) {
+      const res = await fetch(gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      let json = null;
+      try { json = JSON.parse(text); } catch {}
+      if (!res.ok) throw new Error(json?.error || `HTTP ${res.status}`);
+      if (json && json.ok === false) throw new Error(json.error || 'GAS保存エラー');
+      return json || { ok: true, raw: text };
+    }
+
+    async function backupToDrive(forceAllImages = false, silent = false) {
+      if (state.isSyncing) return;
+      const gasUrl = (state.settings.gasUrl || '').trim();
+      if (!gasUrl) {
+        if (!silent) showToast('GAS WebアプリURLを設定してください', 'err');
+        return;
+      }
+
+      state.isSyncing = true;
+      updateStatusPills();
+      setSyncProgress(true, 10, 'snapshot.json（履歴データ）を先行保存中...');
+
+      try {
+        // 1) snapshot.json 先行保存
+        const snapshotPayload = {
+          version: 2,
+          updatedAt: new Date().toISOString(),
+          records: state.records
+        };
+        await postToGas(gasUrl, {
+          type: 'snapshot',
+          action: 'saveSnapshot',
+          snapshot: snapshotPayload,
+          data: snapshotPayload
+        });
+        addSyncLog(`snapshot.json 保存完了 (${state.records.length}件)`);
+
+        // 2) 画像の差分（または全件）を3並列で送信
+        const syncedSet = forceAllImages ? new Set() : getSyncedImageIdSet();
+        const usedIds = new Set();
+        state.records.forEach(r => (r.imageIds || []).forEach(id => usedIds.add(id)));
+
+        const pendingIds = Array.from(usedIds).filter(id => state.imagesMap.has(id) && !syncedSet.has(id));
+        const total = pendingIds.length;
+
+        if (total > 0) {
+          let done = 0;
+          let failed = 0;
+          const concurrency = 3;
+          let cursor = 0;
+
+          const worker = async () => {
+            while (cursor < total) {
+              const id = pendingIds[cursor++];
+              const dataUrl = state.imagesMap.get(id);
+              try {
+                await postToGas(gasUrl, {
+                  type: 'image',
+                  action: 'saveImage',
+                  id,
+                  dataUrl
+                });
+                syncedSet.add(id);
+                saveSyncedImageIdSet(syncedSet);
+              } catch (err) {
+                failed++;
+                addSyncLog(`画像送信失敗 (${id}): ${err.message}`);
+              }
+              done++;
+              const pct = 15 + (done / total) * 85;
+              setSyncProgress(true, pct, `画像同期中 ${done}/${total} 枚...`);
+            }
+          };
+
+          await Promise.all(Array.from({ length: Math.min(concurrency, total) }, worker));
+          addSyncLog(`Drive保存完了: 履歴${state.records.length}件 / 新規画像${total - failed}枚送信${failed ? ` (失敗${failed}枚)` : ''}`);
+        } else {
+          setSyncProgress(true, 100, '最新状態です');
+          addSyncLog(`Drive保存完了: 履歴${state.records.length}件 / 追加画像なし`);
+        }
+
+        if (!silent) showToast('Google Driveへのバックアップが完了しました', 'ok');
+      } catch (err) {
+        addSyncLog(`Drive保存エラー: ${err.message}`);
+        if (!silent) showToast(`Drive保存エラー: ${err.message}`, 'err');
+      } finally {
+        state.isSyncing = false;
+        updateStatusPills();
+        setTimeout(() => setSyncProgress(false), 1200);
+      }
+    }
+
+    async function restoreFromDrive(silent = false) {
+      if (state.isSyncing) return;
+      const gasUrl = (state.settings.gasUrl || '').trim();
+      if (!gasUrl) return;
+
+      state.isSyncing = true;
+      updateStatusPills();
+      setSyncProgress(true, 12, 'Driveからsnapshot.jsonを取得中...');
+
+      try {
+        const sep = gasUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${gasUrl}${sep}type=snapshot`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+
+        const remoteRecords =
+          json?.records ||
+          json?.snapshot?.records ||
+          json?.data?.records ||
+          (Array.isArray(json) ? json : null);
+
+        if (!Array.isArray(remoteRecords) || remoteRecords.length === 0) {
+          addSyncLog('Drive復元: Drive上に復元可能な履歴データが見つかりませんでした');
+          if (!silent) showToast('Drive上に復元データが見つかりませんでした', 'err');
+          return;
+        }
+
+        // ローカルに反映
+        await dbClear('records');
+        state.records = remoteRecords;
+        for (const r of remoteRecords) {
+          await dbPut('records', r);
+        }
+
+        // 不足画像を並列ダウンロード
+        const neededIds = [];
+        remoteRecords.forEach(r => (r.imageIds || []).forEach(id => {
+          if (!state.imagesMap.has(id) && !neededIds.includes(id)) neededIds.push(id);
+        }));
+
+        const syncedSet = getSyncedImageIdSet();
+        let done = 0;
+        const total = neededIds.length;
+        if (total > 0) {
+          let cursor = 0;
+          const worker = async () => {
+            while (cursor < total) {
+              const id = neededIds[cursor++];
+              try {
+                const iRes = await fetch(`${gasUrl}${sep}type=image&id=${encodeURIComponent(id)}`);
+                if (iRes.ok) {
+                  const iJson = await iRes.json();
+                  const dataUrl = iJson?.dataUrl || iJson?.data?.dataUrl || iJson?.image;
+                  if (dataUrl) {
+                    state.imagesMap.set(id, dataUrl);
+                    await dbPut('images', { id, dataUrl });
+                    syncedSet.add(id);
+                  }
+                }
+              } catch {}
+              done++;
+              setSyncProgress(true, 20 + (done / total) * 80, `画像復元中 ${done}/${total} 枚...`);
+            }
+          };
+          await Promise.all(Array.from({ length: Math.min(4, total) }, worker));
+          saveSyncedImageIdSet(syncedSet);
+        }
+
+        setSyncProgress(true, 100, '復元完了');
+        addSyncLog(`Drive復元完了: 履歴${remoteRecords.length}件 / 画像${done}枚取得`);
+        renderList();
+        if (state.activeTab === 'figure') renderFigureTab();
+        updateStatusPills();
+        if (!silent) showToast(`Driveから${remoteRecords.length}件を復元しました`, 'ok');
+      } catch (err) {
+        addSyncLog(`Drive復元エラー: ${err.message}`);
+        if (!silent) showToast(`Drive復元エラー: ${err.message}`, 'err');
+      } finally {
+        state.isSyncing = false;
+        updateStatusPills();
+        setTimeout(() => setSyncProgress(false), 1200);
+      }
+    }
+
+    function exportLocalJson() {
+      const imagesObj = {};
+      state.imagesMap.forEach((v, k) => { imagesObj[k] = v; });
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        records: state.records,
+        images: imagesObj
+      };
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `CharPropStudio_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSONバックアップを書き出しました', 'ok');
+    }
+
+    async function importLocalJson(file) {
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        const records = Array.isArray(data.records) ? data.records : (Array.isArray(data) ? data : []);
+        const images = data.images || {};
+
+        let imgCount = 0;
+        if (Array.isArray(images)) {
+          for (const item of images) {
+            if (item?.id && item?.dataUrl) {
+              state.imagesMap.set(item.id, item.dataUrl);
+              await dbPut('images', { id: item.id, dataUrl: item.dataUrl });
+              imgCount++;
+            }
+          }
+        } else {
+          for (const [id, dataUrl] of Object.entries(images)) {
+            if (typeof dataUrl === 'string') {
+              state.imagesMap.set(id, dataUrl);
+              await dbPut('images', { id, dataUrl });
+              imgCount++;
+            }
+          }
+        }
+
+        const existingMap = new Map(state.records.map(r => [r.id, r]));
+        for (const r of records) {
+          if (r?.id) {
+            existingMap.set(r.id, r);
+            await dbPut('records', r);
+          }
+        }
+        state.records = Array.from(existingMap.values());
+        addSyncLog(`JSON読み込み完了: 合計${state.records.length}件 / 画像${imgCount}枚取込`);
+        renderList();
+        updateStatusPills();
+        showToast(`JSONを読み込みました（${records.length}件）`, 'ok');
+
+        if (state.settings.autoBackup && state.settings.gasUrl) {
+          backupToDrive(false, true);
+        }
+      } catch (err) {
+        showToast(`JSON読み込みエラー: ${err.message}`, 'err');
+      }
+    }
+
+    async function clearLocalDatabase() {
+      if (!confirm('この端末に保存されているローカルデータをすべて消去しますか？（Google Drive上のデータは消えません）')) return;
+      await dbClear('records');
+      await dbClear('images');
+      localStorage.removeItem(LS_SYNCED_IDS);
+      state.records = [];
+      state.imagesMap.clear();
+      state.generatedFigures.clear();
+      renderList();
+      updateStatusPills();
+      showToast('ローカルデータを初期化しました');
+    }
+
+    // =========================================================================
+    // Event Listeners & Boot
+    // =========================================================================
+    function bindDropzone(elId, onFiles) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        el.classList.add('dragover');
+      });
+      el.addEventListener('dragleave', () => el.classList.remove('dragover'));
+      el.addEventListener('drop', (e) => {
+        e.preventDefault();
+        el.classList.remove('dragover');
+        if (e.dataTransfer?.files?.length) onFiles(e.dataTransfer.files);
+      });
+    }
+
+    async function boot() {
+      loadSettings();
+      initFigurePresetDefaults();
+
+      // Input bindings
+      document.getElementById('anFileInput').addEventListener('change', (e) => {
+        addFilesToAnalyzeQueue(e.target.files);
+        e.target.value = '';
+      });
+      document.getElementById('anUrlInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') addUrlsToAnalyzeQueue();
+      });
+      document.getElementById('mdAddFileInput').addEventListener('change', (e) => {
+        addFilesToModalRecord(e.target.files);
+        e.target.value = '';
+      });
+      document.getElementById('outfitFileInput').addEventListener('change', (e) => {
+        if (e.target.files?.[0]) setRefImage('outfit', e.target.files[0], false);
+        e.target.value = '';
+      });
+      document.getElementById('poseFileInput').addEventListener('change', (e) => {
+        if (e.target.files?.[0]) setRefImage('pose', e.target.files[0], false);
+        e.target.value = '';
+      });
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        if (e.target.files?.[0]) importLocalJson(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      bindDropzone('analyzeDropzone', (files) => addFilesToAnalyzeQueue(files));
+      bindDropzone('outfitDropzone', (files) => { if (files[0]) setRefImage('outfit', files[0], false); });
+      bindDropzone('poseDropzone', (files) => { if (files[0]) setRefImage('pose', files[0], false); });
+
+      // Ctrl+V paste support
+      window.addEventListener('paste', (e) => {
+        const items = Array.from(e.clipboardData?.items || []);
+        const imageFiles = items
+          .filter(it => it.type.startsWith('image/'))
+          .map(it => it.getAsFile())
+          .filter(Boolean);
+        if (!imageFiles.length) return;
+        if (state.activeTab === 'analyze') {
+          addFilesToAnalyzeQueue(imageFiles);
+        } else if (state.activeTab === 'figure') {
+          setRefImage('outfit', imageFiles[0], false);
+        }
+      });
+
+      // Lightbox keyboard shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (!document.getElementById('lightbox').classList.contains('open')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') lbStep(-1);
+        if (e.key === 'ArrowRight') lbStep(1);
+      });
+
+      // Load local IndexedDB
+      try {
+        const [recs, imgs] = await Promise.all([dbGetAll('records'), dbGetAll('images')]);
+        state.records = recs || [];
+        (imgs || []).forEach(im => { if (im?.id && im?.dataUrl) state.imagesMap.set(im.id, im.dataUrl); });
+      } catch (err) {
+        addSyncLog(`ローカルDB読込エラー: ${err.message}`);
+      }
+
+      renderList();
+      updateStatusPills();
+
+      // Auto restore from Google Drive on boot
+      if (state.settings.autoRestore && state.settings.gasUrl) {
+        restoreFromDrive(true);
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
+index.html を表示しています。
