@@ -867,8 +867,8 @@ index.html
 
         <div class="grid-3">
           <div class="field">
-            <label for="anName">キャラクター名 *</label>
-            <input id="anName" type="text" placeholder="例：御坂美琴 / 月ノ美兎" />
+            <label for="anName">キャラクター名（任意・空欄で自動推定）</label>
+            <input id="anName" type="text" placeholder="空欄OK（画像から自動推定 / 例：御坂美琴）" />
           </div>
           <div class="field">
             <label for="anSeries">作品名・所属（任意）</label>
@@ -885,11 +885,19 @@ index.html
           <input id="anNote" type="text" placeholder="例：立ち絵基準、制服シルエットと脚のバランス確認" />
         </div>
 
+        <div class="switch-row" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700; font-size:13px;">画像アップ／貼付で自動分析を開始</div>
+            <div class="muted">ON時は画像を追加して約1.5秒で自動分析（APIキー設定時・複数枚連続貼付OK）</div>
+          </div>
+          <input id="chkAutoAnalyze" type="checkbox" onchange="saveAnalyzeAutoSetting()" />
+        </div>
+
         <div class="field">
           <label>参考画像（クリック / ドロップ / Ctrl+V で追加）</label>
           <div id="analyzeDropzone" class="dropzone" onclick="document.getElementById('anFileInput').click()">
-            <div class="dropzone-title">📸 タップして画像を選択（複数枚OK）</div>
-            <div class="dropzone-sub">立ち絵・三面図・別衣装カットをまとめて登録できます（自動最適化）</div>
+            <div class="dropzone-title">📸 タップ・ドロップ・Ctrl+V で画像を追加（複数枚OK）</div>
+            <div class="dropzone-sub">キャラ名なしでも画像だけでそのまま分析できます（続けて貼ると1件にまとめます）</div>
           </div>
           <input id="anFileInput" type="file" accept="image/*" multiple class="hidden" />
         </div>
@@ -906,6 +914,13 @@ index.html
           <div class="row" style="justify-content:space-between; margin-top:8px;">
             <span class="muted">登録キュー：<strong id="anQueueCount">0</strong> 枚</span>
             <button class="btn btn-sm btn-danger" onclick="clearAnalyzeQueue()">キューを空にする</button>
+          </div>
+          <div id="anAutoTimerBar" class="hidden" style="background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.35); color:#bae6fd; border-radius:10px; padding:8px 12px; margin-top:8px; font-size:12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <span id="anAutoTimerMsg">⏱ 続けて貼付できます。まもなく自動で分析を開始します...</span>
+            <div class="row" style="gap:6px;">
+              <button class="btn btn-sm btn-primary" onclick="triggerAutoAnalyzeNow()">今すぐ分析</button>
+              <button class="btn btn-sm" onclick="cancelAutoAnalyzeTimer()">自動開始を止める</button>
+            </div>
           </div>
           <div id="anQueueGrid" class="thumb-grid"></div>
         </div>
@@ -926,7 +941,7 @@ index.html
           </button>
         </div>
         <div class="muted" style="margin-top:8px;">
-          ※ Gemini APIキー未設定時は、画像サイズ比ベースの仮データで登録されます（あとから詳細モーダルで編集可能）。
+          ※ キャラクター名は空欄のままでOKです（APIキー設定時は画像からキャラ名・作品名も自動推定。未設定時は仮名＋画像サイズ比ベースの仮データで登録され、あとから詳細モーダルで編集できます）。
         </div>
       </div>
 
@@ -1266,9 +1281,13 @@ index.html
           </div>
         </div>
 
+        <div id="syncZeroGuardNotice" class="hidden" style="background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.45); color:#fcd34d; border-radius:10px; padding:10px 12px; font-size:12.5px; font-weight:700; margin-top:10px; line-height:1.55;">
+          🛡️ 誤上書き防止ガード有効：ローカル履歴が0件のため、Google Driveへのバックアップは無効化されています。先に「⬇ Driveから復元」「📥 JSON読み込み」、または新規分析でデータを登録してください。
+        </div>
+
         <div class="row" style="margin-top:12px;">
-          <button class="btn btn-emerald" onclick="backupToDrive(false)">☁ 差分バックアップ</button>
-          <button class="btn btn-primary" onclick="backupToDrive(true)">🔄 全画像再送信</button>
+          <button id="btnBackupDiff" class="btn btn-emerald" onclick="backupToDrive(false)">☁ 差分バックアップ</button>
+          <button id="btnBackupAll" class="btn btn-primary" onclick="backupToDrive(true)">🔄 全画像再送信</button>
           <button class="btn btn-violet" onclick="restoreFromDrive(false)">⬇ Driveから復元</button>
         </div>
 
@@ -1546,11 +1565,16 @@ index.html
       modalRecordId: null,
       syncLogs: [],
       isSyncing: false,
+      isAnalyzing: false,
       isGeneratingFigure: false,
+      autoAnalyzeTimer: null,
+      autoAnalyzeTick: null,
+      autoAnalyzeDeadline: 0,
       settings: {
         gasUrl: DEFAULT_GAS_URL,
         autoBackup: true,
         autoRestore: true,
+        autoAnalyze: true,
         apiKey: '',
         analysisModel: 'gemini-2.5-flash',
         imageModel: 'gemini-2.5-flash-image'
@@ -1861,6 +1885,7 @@ index.html
           gasUrl: saved.gasUrl || DEFAULT_GAS_URL,
           autoBackup: saved.autoBackup !== undefined ? saved.autoBackup : true,
           autoRestore: saved.autoRestore !== undefined ? saved.autoRestore : true,
+          autoAnalyze: saved.autoAnalyze !== undefined ? saved.autoAnalyze : true,
           apiKey: saved.apiKey || '',
           analysisModel: saved.analysisModel || 'gemini-2.5-flash',
           imageModel: saved.imageModel || 'gemini-2.5-flash-image'
@@ -1880,6 +1905,8 @@ index.html
       document.getElementById('gasUrlInput').value = state.settings.gasUrl || '';
       document.getElementById('chkAutoBackup').checked = !!state.settings.autoBackup;
       document.getElementById('chkAutoRestore').checked = !!state.settings.autoRestore;
+      const chkAutoAn = document.getElementById('chkAutoAnalyze');
+      if (chkAutoAn) chkAutoAn.checked = state.settings.autoAnalyze !== false;
       document.getElementById('apiKeyInput').value = state.settings.apiKey || '';
 
       setModelUI('analysis', state.settings.analysisModel);
@@ -1913,6 +1940,16 @@ index.html
       state.settings.autoRestore = document.getElementById('chkAutoRestore').checked;
       persistSettings();
       showToast('同期設定を保存しました', 'ok');
+    }
+
+    function saveAnalyzeAutoSetting() {
+      const chk = document.getElementById('chkAutoAnalyze');
+      state.settings.autoAnalyze = chk ? chk.checked : true;
+      persistSettings();
+      if (!state.settings.autoAnalyze) {
+        cancelAutoAnalyzeTimer();
+      }
+      showToast(state.settings.autoAnalyze ? '画像追加時の自動分析をONにしました' : '画像追加時の自動分析をOFFにしました');
     }
 
     function saveApiSettings() {
@@ -1955,6 +1992,14 @@ index.html
       const count = state.records.length;
       document.getElementById('countBadgeDesktop').textContent = String(count);
       document.getElementById('syncStatsText').textContent = `ローカル：${count}件 / 画像${state.imagesMap.size}枚`;
+
+      const hasRecords = count > 0;
+      const btnDiff = document.getElementById('btnBackupDiff');
+      const btnAll = document.getElementById('btnBackupAll');
+      const guardNotice = document.getElementById('syncZeroGuardNotice');
+      if (btnDiff) btnDiff.disabled = !hasRecords || state.isSyncing;
+      if (btnAll) btnAll.disabled = !hasRecords || state.isSyncing;
+      if (guardNotice) guardNotice.classList.toggle('hidden', hasRecords);
     }
 
     async function testGeminiApi() {
@@ -2015,7 +2060,64 @@ index.html
         }
       }
       renderAnalyzeQueue();
-      if (added) showToast(`${added}枚の画像をキューに追加しました`, 'ok');
+      if (added) {
+        if (state.settings.autoAnalyze !== false && state.settings.apiKey) {
+          scheduleAutoAnalyze();
+          showToast(`${added}枚追加 — まもなく自動分析します（続けて貼付OK）`, 'ok');
+        } else if (state.settings.autoAnalyze !== false && !state.settings.apiKey) {
+          showToast(`${added}枚追加しました（APIキー設定時は自動分析。未設定でも下のボタンで仮登録できます）`, 'ok');
+        } else {
+          showToast(`${added}枚の画像をキューに追加しました`, 'ok');
+        }
+      }
+    }
+
+    function cancelAutoAnalyzeTimer() {
+      if (state.autoAnalyzeTimer) {
+        clearTimeout(state.autoAnalyzeTimer);
+        state.autoAnalyzeTimer = null;
+      }
+      if (state.autoAnalyzeTick) {
+        clearInterval(state.autoAnalyzeTick);
+        state.autoAnalyzeTick = null;
+      }
+      state.autoAnalyzeDeadline = 0;
+      const bar = document.getElementById('anAutoTimerBar');
+      if (bar) bar.classList.add('hidden');
+    }
+
+    function scheduleAutoAnalyze(delayMs = 1500) {
+      if (state.settings.autoAnalyze === false || !state.settings.apiKey) return;
+      if (state.analyzeQueue.length === 0) return;
+      if (state.isAnalyzing) return;
+
+      cancelAutoAnalyzeTimer();
+      state.autoAnalyzeDeadline = Date.now() + delayMs;
+      const bar = document.getElementById('anAutoTimerBar');
+      const msgEl = document.getElementById('anAutoTimerMsg');
+      if (bar) bar.classList.remove('hidden');
+
+      const updateMsg = () => {
+        const remainSec = Math.max(0, (state.autoAnalyzeDeadline - Date.now()) / 1000);
+        if (msgEl) {
+          msgEl.textContent = `⏱ ${remainSec.toFixed(1)}秒後に自動分析を開始します（続けて画像を貼付すると1件にまとまります）`;
+        }
+      };
+      updateMsg();
+      state.autoAnalyzeTick = setInterval(updateMsg, 150);
+      state.autoAnalyzeTimer = setTimeout(() => {
+        cancelAutoAnalyzeTimer();
+        if (state.activeTab === 'analyze' && state.analyzeQueue.length > 0 && !state.isAnalyzing) {
+          runAnalysis();
+        }
+      }, delayMs);
+    }
+
+    function triggerAutoAnalyzeNow() {
+      cancelAutoAnalyzeTimer();
+      if (state.analyzeQueue.length > 0 && !state.isAnalyzing) {
+        runAnalysis();
+      }
     }
 
     async function addUrlsToAnalyzeQueue() {
@@ -2041,17 +2143,24 @@ index.html
       if (okCount > 0) {
         inp.value = '';
         renderAnalyzeQueue();
-        showToast(`${okCount}枚のURL画像を追加しました`, 'ok');
+        if (state.settings.autoAnalyze !== false && state.settings.apiKey) {
+          scheduleAutoAnalyze();
+          showToast(`${okCount}枚のURL画像を追加 — まもなく自動分析します`, 'ok');
+        } else {
+          showToast(`${okCount}枚のURL画像を追加しました`, 'ok');
+        }
       }
     }
 
     function clearAnalyzeQueue() {
+      cancelAutoAnalyzeTimer();
       state.analyzeQueue = [];
       renderAnalyzeQueue();
     }
 
     function removeAnalyzeQueueItem(idx) {
       state.analyzeQueue.splice(idx, 1);
+      if (state.analyzeQueue.length === 0) cancelAutoAnalyzeTimer();
       renderAnalyzeQueue();
     }
 
@@ -2096,13 +2205,15 @@ index.html
         `添付された立ち絵・参考画像から、造形検証用の推定プロポーションを分析し、必ず以下のJSON形式のみで返答してください（余計な前置きやマークダウン解説は不要）。`,
         ``,
         `対象情報:`,
-        `- キャラクター名: ${name}`,
-        series ? `- 作品名・所属: ${series}` : '',
+        name ? `- キャラクター名: ${name}（そのまま出力）` : '- キャラクター名: 未指定（画像から判別できればキャラ名を出力、不明な場合は「名称未設定」と出力）',
+        series ? `- 作品名・所属: ${series}（そのまま出力）` : '- 作品名・所属: 未指定（画像から判別できれば作品名・所属を出力、不明な場合は空文字）',
         heightHint ? `- 参考身長: ${heightHint}cm` : '- 参考身長: 画像から推定',
         note ? `- 補足メモ: ${note}` : '',
         ``,
         `出力JSONフォーマット:`,
         `{`,
+        `  "name": "キャラクター名（指定がある場合はそのまま、未指定かつ不明な場合は 名称未設定）",`,
+        `  "series": "作品名・所属（不明な場合は空文字）",`,
         `  "height": 数値(cm, 例: 160),`,
         `  "bust": 数値(cm, 例: 84),`,
         `  "waist": 数値(cm, 例: 57),`,
@@ -2164,38 +2275,56 @@ index.html
       };
     }
 
+    function buildFallbackCharName() {
+      const d = new Date();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      const ss = String(d.getSeconds()).padStart(2, '0');
+      return `名称未設定_${mm}${dd}_${hh}${mi}${ss}`;
+    }
+
     async function runAnalysis() {
+      if (state.isAnalyzing) return;
+      cancelAutoAnalyzeTimer();
+
       const name = document.getElementById('anName').value.trim();
       const series = document.getElementById('anSeries').value.trim();
       const heightHint = document.getElementById('anHeight').value.trim();
       const note = document.getElementById('anNote').value.trim();
 
-      if (!name) {
-        showToast('キャラクター名を入力してください', 'err');
-        return;
-      }
       if (state.analyzeQueue.length === 0) {
         showToast('参考画像を1枚以上追加してください', 'err');
         return;
       }
 
+      const batchImages = [...state.analyzeQueue];
+      const processedIds = new Set(batchImages.map(img => img.id));
+
+      state.isAnalyzing = true;
       const btn = document.getElementById('btnRunAnalyze');
       btn.disabled = true;
-      setAnalyzeProgress(true, 18, '画像を準備中...');
+      setAnalyzeProgress(true, 18, `画像を準備中（${batchImages.length}枚）...`);
 
       try {
         let result;
         if (state.settings.apiKey) {
           setAnalyzeProgress(true, 48, `Gemini (${state.settings.analysisModel}) で比率分析中...`);
-          result = await callGeminiProportionAnalysis(name, series, heightHint, note, state.analyzeQueue);
+          result = await callGeminiProportionAnalysis(name, series, heightHint, note, batchImages);
         } else {
           setAnalyzeProgress(true, 55, 'オフライン仮推定を生成中...');
-          result = buildOfflineEstimate(heightHint, state.analyzeQueue);
+          result = buildOfflineEstimate(heightHint, batchImages);
         }
+
+        const aiName = String(result.name || '').trim();
+        const isGenericAiName = !aiName || ['名称未設定', '不明', '未設定', 'unknown', 'なし'].includes(aiName.toLowerCase());
+        const finalName = name || (!isGenericAiName ? aiName : buildFallbackCharName());
+        const finalSeries = series || String(result.series || '').trim();
 
         setAnalyzeProgress(true, 82, 'ローカルデータベースに保存中...');
         const imageIds = [];
-        for (const img of state.analyzeQueue) {
+        for (const img of batchImages) {
           state.imagesMap.set(img.id, img.dataUrl);
           await dbPut('images', { id: img.id, dataUrl: img.dataUrl });
           imageIds.push(img.id);
@@ -2203,8 +2332,8 @@ index.html
 
         const record = {
           id: uid('char'),
-          name,
-          series,
+          name: finalName,
+          series: finalSeries,
           height: Number(result.height) || Number(heightHint) || 158,
           bust: Number(result.bust) || 82,
           waist: Number(result.waist) || 57,
@@ -2224,12 +2353,13 @@ index.html
         await dbPut('records', record);
         state.lastRecordId = record.id;
 
-        // フォーム初期化
+        // フォーム初期化（分析中に新規追加された画像はキューに残す）
         document.getElementById('anName').value = '';
         document.getElementById('anSeries').value = '';
         document.getElementById('anHeight').value = '';
         document.getElementById('anNote').value = '';
-        clearAnalyzeQueue();
+        state.analyzeQueue = state.analyzeQueue.filter(img => !processedIds.has(img.id));
+        renderAnalyzeQueue();
 
         setAnalyzeProgress(true, 100, '登録完了！');
         renderLastResult(record);
@@ -2242,6 +2372,7 @@ index.html
       } catch (err) {
         showToast(`分析エラー: ${err.message}`, 'err');
       } finally {
+        state.isAnalyzing = false;
         btn.disabled = false;
         setTimeout(() => setAnalyzeProgress(false), 900);
       }
@@ -2493,7 +2624,13 @@ index.html
       renderList();
       updateStatusPills();
       showToast(`「${rec.name}」を削除しました`);
-      if (state.settings.autoBackup && state.settings.gasUrl) backupToDrive(false, true);
+      if (state.settings.autoBackup && state.settings.gasUrl) {
+        if (state.records.length > 0) {
+          backupToDrive(false, true);
+        } else {
+          addSyncLog('自動バックアップ保留: ローカル履歴が0件になったため、Drive上書きを防止しました');
+        }
+      }
     }
 
     function copyModalMarkdown() {
@@ -3094,6 +3231,11 @@ index.html
 
     async function backupToDrive(forceAllImages = false, silent = false) {
       if (state.isSyncing) return;
+      if (!Array.isArray(state.records) || state.records.length === 0) {
+        addSyncLog('Drive保存を中止: ローカル履歴が0件のため、誤上書き防止ガードが作動しました');
+        if (!silent) showToast('ローカル履歴が0件のため、誤上書き防止でバックアップを中止しました', 'err');
+        return;
+      }
       const gasUrl = (state.settings.gasUrl || '').trim();
       if (!gasUrl) {
         if (!silent) showToast('GAS WebアプリURLを設定してください', 'err');
@@ -3193,6 +3335,8 @@ index.html
           json?.records ||
           json?.snapshot?.records ||
           json?.data?.records ||
+          json?.history ||
+          json?.snapshot?.history ||
           (Array.isArray(json) ? json : null);
 
         if (!Array.isArray(remoteRecords) || remoteRecords.length === 0) {
@@ -3281,7 +3425,9 @@ index.html
       try {
         const text = await file.text();
         const data = JSON.parse(text);
-        const records = Array.isArray(data.records) ? data.records : (Array.isArray(data) ? data : []);
+        const records = Array.isArray(data.records)
+          ? data.records
+          : (Array.isArray(data.history) ? data.history : (Array.isArray(data) ? data : []));
         const images = data.images || {};
 
         let imgCount = 0;
@@ -3366,6 +3512,12 @@ index.html
       });
       document.getElementById('anUrlInput').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') addUrlsToAnalyzeQueue();
+      });
+      ['anName', 'anSeries', 'anHeight', 'anNote'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', () => {
+          if (state.autoAnalyzeTimer) cancelAutoAnalyzeTimer();
+        });
       });
       document.getElementById('mdAddFileInput').addEventListener('change', (e) => {
         addFilesToModalRecord(e.target.files);
